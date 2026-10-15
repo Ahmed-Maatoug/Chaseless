@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowUp, Mic, Square, ArrowRight, PlugZap } from 'lucide-react';
 import { Orb, orbLabel, type OrbState } from './orb';
 import { Typewriter } from './typewriter';
+import { SafeMarkdown } from '@/components/copilot/safe-markdown';
 import { cn } from '@/lib/utils';
 import { useVoice, speak } from '@/components/copilot/use-voice';
 import { useRouter } from 'next/navigation';
@@ -78,7 +79,7 @@ export function CopilotChat({ enabled, voiceEnabled, onNavigate: nav, className 
         {!msgs.length && <li className="flex flex-wrap gap-2">{SUGGESTIONS.map(s => <button key={s} type="button" onClick={() => ask(s)} className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">{s}</button>)}</li>}
         {msgs.map((m, i) => (
           <li key={m.id} className={cn('max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed', m.role === 'user' ? 'ml-auto rounded-br-md bg-primary text-primary-foreground' : m.role === 'system' ? 'border border-dashed border-border text-muted-foreground' : 'rounded-bl-md bg-muted text-foreground')}>
-            {m.role === 'assistant' && i === msgs.length - 1 ? <Typewriter text={m.text} onDone={() => setState('idle')} /> : m.text}
+            {m.role === 'assistant' && i === msgs.length - 1 ? <Typewriter text={m.text} onDone={() => setState('idle')} /> : m.role === 'assistant' ? <div className="space-y-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-4 [&_strong]:font-semibold [&_code]:rounded [&_code]:bg-background/60 [&_code]:px-1"><SafeMarkdown text={m.text} /></div> : m.text}
             {!!m.cards?.length && <details className="mt-2 -mx-1 [&_summary::-webkit-details-marker]:hidden"><summary className="cursor-pointer list-none px-1 text-xs font-medium text-link">Show {m.cards.length} priority card{m.cards.length === 1 ? '' : 's'} ▾</summary><div className="mt-2"><TodayCards initial={m.cards} onNavigate={onNavigate} /></div></details>}
             {!!m.actions?.length && <div className="mt-2 flex flex-wrap gap-2">{m.actions.map(a => <Link key={a.href} href={a.href} onClick={(e) => { e.preventDefault(); onNavigate(a.href); }} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-link no-underline">{ACTION_LABEL[a.type] || 'Open'}<ArrowRight aria-hidden className="size-3" /></Link>)}</div>}
           </li>))}

@@ -111,7 +111,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
             </button>
           </div>
         </header>
-        <main id="main" className={cn('mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8', !MODERN.some(m => path === m || path.startsWith(m + '/')) && 'legacy')}>{children}</main>
+        <main id="main" className={cn('mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8', !MODERN.some(m => path === m || path.startsWith(m + '/')) && path !== '/copilot' && 'legacy')}>{path === '/copilot' ? <CopilotHome cards={cards} chat={flags.copilot} onOpen={() => setCopilot(true)} onNavigate={(h) => router.push(h)} /> : children}</main>
       </div>
 
       {/* ⌘K command palette */}
@@ -171,4 +171,21 @@ function Crumb({ path, nav }: { path: string; nav: { href: string; label: string
 export function initials(s: string) {
   const w = String(s || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
   return ((w[0]?.[0] || '?') + (w[1]?.[0] || '')).toUpperCase();
+}
+
+// /copilot used to render an old unstyled duplicate of the ⌘J panel. In the app shell it is now a v3 home for Chase:
+// today's priority cards plus a button that opens the same panel. Server logic in page.tsx is unchanged.
+function CopilotHome({ cards, chat, onOpen, onNavigate }: { cards: PriorityCard[] | null; chat: boolean; onOpen: () => void; onNavigate: (h: string) => void }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="mr-auto"><h1 className="text-2xl font-semibold tracking-tight text-foreground">Chase copilot</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Who to nudge today. Chase never sends anything; you approve every reminder.</p></div>
+        {chat && <button type="button" onClick={onOpen} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"><Sparkles aria-hidden className="size-4" />Ask Chase<kbd className="ml-1 rounded border border-white/25 px-1 text-[11px] font-normal">⌘J</kbd></button>}
+      </div>
+      <section aria-labelledby="today-h"><h2 id="today-h" className="mb-3 text-sm font-medium text-muted-foreground">Here&apos;s who to nudge today</h2>
+        {cards ? <TodayCards initial={cards} onNavigate={onNavigate} /> : <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Priority cards are switched off for this account.</p>}
+      </section>
+    </div>
+  );
 }
