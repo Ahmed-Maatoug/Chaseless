@@ -127,8 +127,24 @@ export function resetPassword(db, token, newPw, now = Date.now()) {
 
 export const SESSION_TTL_DAYS = 7;
 /** Returns the user for a session token, or null if missing/expired (expired sessions are deleted). */
+// Stateless signed sessions (SESSION_SECRET set, used by the Vercel demo where every function has its own /tmp DB).
+const sigOf = (body) => crypto.createHmac('sha256', process.env.SESSION_SECRET).update(body).digest('base64url');
+function signedSession(db, userId, now = Date.now()) {
+  const u = db.prepare('SELECT email FROM users WHERE id=?').get(userId);
+  const body = `s1.${Buffer.from(u.email).toString('base64url')}.${now}`;
+  return `${body}.${sigOf(body)}`;
+}
+function verifySigned(db, token, now) {
+  const i = token.lastIndexOf('.'); const body = token.slice(0, i); const sig = token.slice(i + 1);
+  const want = sigOf(body);
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
+  const [, em, iat] = body.split('.');
+  if (!(now - Number(iat) < SESSION_TTL_DAYS * 86400e3)) return null;
+  return db.prepare('SELECT * FROM users WHERE email=?').get(Buffer.from(em, 'base64url').toString()) || null;
+}
 export function sessionUser(db, token, now = Date.now()) {
   if (!token) return null;
+  if (process.env.SESSION_SECRET && String(token).startsWith('s1.')) return verifySigned(db, String(token), now);
   const s = db.prepare('SELECT * FROM sessions WHERE token=?').get(token);
   if (!s) return null;
   const created = new Date(String(s.created_at).replace(' ', 'T') + (String(s.created_at).includes('Z') ? '' : 'Z')).getTime();
@@ -252,6 +268,7 @@ export function createUser(db, email, pw, brand) {
   return Number(r.lastInsertRowid);
 }
 export function createSession(db, userId) {
+  if (process.env.SESSION_SECRET) return signedSession(db, userId);
   const t = crypto.randomBytes(24).toString('hex');
   db.prepare('INSERT INTO sessions(token,user_id) VALUES(?,?)').run(t, userId);
   return t;

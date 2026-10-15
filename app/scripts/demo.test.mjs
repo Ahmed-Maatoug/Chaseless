@@ -41,3 +41,10 @@ test('undo Mark paid restores the PREVIOUS status and promise date, not always o
   assert.equal(db.prepare('SELECT status FROM invoices WHERE id=?').get(i2).status, 'replied');
   assert.equal(C.undoPaid(db, u, i2).ok, false); // nothing to undo twice
 });
+test('signed sessions (SESSION_SECRET) work across separate demo DBs, reject tampering and expiry', () => withEnv({ SESSION_SECRET: 'x'.repeat(32), DEMO_EMAIL: 'demo@x.example', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
+  const a = D.openDemoDb({ file: file() }); const b = D.openDemoDb({ file: file() });
+  const t = C.createSession(a, a.prepare('SELECT id FROM users').get().id);
+  assert.equal(C.sessionUser(b, t).email, 'demo@x.example');
+  assert.equal(C.sessionUser(b, t.slice(0, -2) + 'AA'), null);
+  assert.equal(C.sessionUser(b, t, Date.now() + 8 * 86400e3), null);
+}));
