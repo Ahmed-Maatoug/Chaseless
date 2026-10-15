@@ -4,6 +4,7 @@ import { getDigestPreview, renderDigestEmail, getForecast, FORECAST_LABEL } from
 import { logEvent } from '@/lib/core.mjs';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { demoMode } from '@/lib/demo.mjs';
 import { Eye, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/site-header';
@@ -44,7 +45,7 @@ export default async function Page() {
               <div className="rounded-lg border border-border p-4"><dt className="text-xs text-muted-foreground">Still overdue</dt><dd className="tabular mt-1 text-lg font-semibold">{d.overdue.map((m: any) => fmt(m.currency, m.amount)).join(', ') || 'Nothing'}</dd></div>
             </dl>
             <ul className="mt-5 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{d.highlights.map((h: string) => <li key={h}>{h}</li>)}</ul>
-            <Link href="/approvals" className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline">Review this week&apos;s batch<ArrowRight aria-hidden className="size-4" /></Link>
+            {demoMode() ? <p className="mt-7"><span role="link" aria-disabled="true" aria-describedby="dg-inert" className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md bg-muted px-4 py-2 text-sm font-medium text-muted-foreground">Review this week&apos;s batch<ArrowRight aria-hidden className="size-4" /></span><span id="dg-inert" className="mt-2 block text-xs text-muted-foreground">In the live product this opens your batch for review.</span></p> : <Link href="/approvals" className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline">Review this week&apos;s batch<ArrowRight aria-hidden className="size-4" /></Link>}
           </div>
         </article>
         <details className="mx-auto mt-4 max-w-xl text-sm"><summary className="cursor-pointer text-xs font-medium text-link">Plain-text version</summary>

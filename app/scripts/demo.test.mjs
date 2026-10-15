@@ -148,3 +148,10 @@ test('demo forecast: GBP low end is above 0 (weighted floor for the overdue Lark
   assert.ok(gbp && gbp.low > 0 && gbp.low <= gbp.expected, JSON.stringify(gbp));
   assert.ok(usd.low >= 3400); // the open USD promise (Tidewater, 3,400) always counts in the low end
 }));
+test('demo reset leaves onboarding clean (not dismissed, no tone, no domain, no sandbox)', () => withEnv({ DEMO_EMAIL: 'demo@example.com', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
+  const f = file(); let db = D.openDemoDb({ file: f }); const id = db.prepare('SELECT id FROM users').get().id;
+  db.prepare("UPDATE users SET onboarding_dismissed=1, tone='firm', sending_domain='x.example' WHERE id=?").run(id); db.close();
+  db = D.openDemoDb({ file: f }); const u = db.prepare('SELECT * FROM users').get();
+  assert.deepEqual([u.onboarding_dismissed, u.tone, u.sending_domain, u.domain_records_added], [0, null, null, 0]);
+  assert.equal(db.prepare('SELECT COUNT(*) c FROM invoices WHERE is_sandbox=1').get().c, 0);
+}));

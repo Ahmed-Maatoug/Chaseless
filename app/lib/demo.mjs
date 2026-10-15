@@ -23,6 +23,8 @@ export function openDemoDb({ file = demoDbFile(), today = Date.now(), fresh = tr
   if (!email || pw.length < 12) { console.warn('[demo] DEMO_EMAIL / DEMO_PASSWORD (12+ chars) not set: no demo login was created.'); return db; }
   if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return db;
   const id = createUser(db, email, pw, process.env.DEMO_BRAND || 'Northwind Studio');
+  // Clean onboarding on every reset: wizard not dismissed, no tone, no sending domain, no sandbox rows.
+  db.prepare('UPDATE users SET onboarding_dismissed=0, tone=NULL, sending_domain=NULL, domain_records_added=0 WHERE id=?').run(id);
   db.prepare("UPDATE users SET plan='growth', copilot_llm_opt_in=? WHERE id=?").run(process.env.DEMO_COPILOT_OPT_IN === '1' ? 1 : 0, id);
   const src = seedCsvPath(); const raw = src ? fs.readFileSync(src, 'utf8') : FALLBACK_ROWS;
   const [, ...rows] = raw.trim().split(/\r?\n/);
