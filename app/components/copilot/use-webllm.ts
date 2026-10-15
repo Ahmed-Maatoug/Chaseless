@@ -1,10 +1,19 @@
 'use client';
-// Privacy mode: an in-browser model via WebLLM, loaded LAZILY only when the user turns it on (flag 'webllm').
-// The server provides only read-only tool DATA (POST /api/copilot {engine:'local'}); no invoice text goes to any LLM API.
-// Note: the library and model weights download from public CDNs (esm.run, huggingface) on first use; nothing is installed in the app bundle.
+// Privacy mode: an ON-DEVICE model via WebLLM (npm @mlc-ai/web-llm, pinned 0.2.86), bundled by Next and LAZY-loaded
+// as a separate same-origin chunk only when the user turns privacy mode on (flag 'webllm', off by default).
+// Model weights + wasm are configured to load from OUR origin (/webllm/...), never from a CDN. They are not shipped yet,
+// so privacy mode reports 'error' until the files are placed under public/webllm/ (see AI-PROVIDERS.md).
+// The server provides only read-only tool DATA (POST /api/copilot {engine:'local'}); no LLM API is called.
 import { useCallback, useRef, useState } from 'react';
+export const WEBLLM_VERSION = '0.2.86';
 export const WEBLLM_MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
-export const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm';
+export const WEBLLM_BASE = '/webllm';
+export function webllmAppConfig(origin: string) {
+  return { useIndexedDBCache: true, model_list: [{
+    model: `${origin}${WEBLLM_BASE}/models/${WEBLLM_MODEL}/`, model_id: WEBLLM_MODEL,
+    model_lib: `${origin}${WEBLLM_BASE}/libs/${WEBLLM_MODEL}-webgpu.wasm`,
+  }] };
+}
 export function webGpuAvailable() { return typeof navigator !== 'undefined' && 'gpu' in navigator; }
 
 export function useWebLLM() {
@@ -16,8 +25,8 @@ export function useWebLLM() {
     if (engine.current) return;
     setStatus('loading');
     try {
-      const mod: any = await import(/* webpackIgnore: true */ WEBLLM_URL);
-      engine.current = await mod.CreateMLCEngine(WEBLLM_MODEL, { initProgressCallback: (p: any) => setProgress(Math.round((p.progress || 0) * 100)) });
+      const mod: any = await import('@mlc-ai/web-llm'); // same-origin lazy chunk
+      engine.current = await mod.CreateMLCEngine(WEBLLM_MODEL, { appConfig: webllmAppConfig(window.location.origin), initProgressCallback: (p: any) => setProgress(Math.round((p.progress || 0) * 100)) });
       setStatus('ready');
     } catch { setStatus('error'); }
   }, []);

@@ -69,10 +69,9 @@
 - [ ] **[USER-ONLY]** Choose the backup retention period ([BACKUP RETENTION: X days]) when you pick the host or database.
 - [ ] Engineer: set up backups that expire after [BACKUP RETENTION: X days], and make sure a restore can't bring back deleted accounts.
 - [ ] Engineer: confirm the first-party `events` table (now built) stores no IPs, cookies or local-storage IDs.
-- [ ] Engineer: if OpenAI drafting is offered, make it a disclosed per-customer setting.
 - [ ] Engineer: give Pilot reviewers MFA-protected, logged, scoped access (no local copies).
-- [ ] **[USER-ONLY]** Decide whether to offer AI drafting (OpenAI) at launch.
-- [ ] **[USER-ONLY]** Copilot (spec v1.1): choose the LLM provider, and approve any paid voice provider (OpenAI Realtime or ElevenLabs) and its spend. Then add each one to `legal/subprocessors.md` and the privacy policy (Section 6A) and remove the TBDs.
+- [ ] **[USER-ONLY]** Gemini AI assist: keep real customer data off the free tier until the lawyer signs off, and move to a paid Gemini tier once customers are paying.
+- [ ] **[USER-ONLY]** Copilot (spec v1.1): Gemini is the approved LLM (Groq stays off). Approve any paid voice provider (OpenAI Realtime or ElevenLabs) and its spend. Then add each one to `legal/subprocessors.md` and the privacy policy (Section 6A) and remove the TBDs.
 - [ ] Engineer: copilot microphone only when on-device speech recognition (`processLocally`) is available; no cloud speech without approval.
 
 ## 6. Deploy

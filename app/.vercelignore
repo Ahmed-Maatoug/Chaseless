@@ -1,0 +1,8 @@
+.next*
+.next-build*
+data/
+*.db
+*.db-*
+*.log
+.env*
+node_modules

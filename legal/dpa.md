@@ -22,7 +22,7 @@ It applies whenever Chaseless processes Customer Personal Data subject to the EU
 
 ## 3. Customer instructions and obligations
 
-3.1 Chaseless processes Customer Personal Data only on Customer's documented instructions, which are: the Agreement, this DPA, and Customer's use and configuration of the Service (including importing invoices, approving reminders, marking invoices paid / replied / promised, enabling optional AI drafting, and, on the Pilot plan, having Chaseless staff review drafts). Chaseless will tell Customer if it believes an instruction breaks Data Protection Laws.
+3.1 Chaseless processes Customer Personal Data only on Customer's documented instructions, which are: the Agreement, this DPA, and Customer's use and configuration of the Service (including importing invoices, approving reminders, marking invoices paid / replied / promised, switching on the optional AI assist (off by default), and, on the Pilot plan, having Chaseless staff review drafts). Chaseless will tell Customer if it believes an instruction breaks Data Protection Laws.
 
 3.2 Customer confirms it has a lawful basis for the processing, that it has given recipients any required notices, that it uploads only business (B2B) invoice data, and that it will not upload special-category data, children's data, or payment card data.
 
@@ -60,7 +60,7 @@ Chaseless will notify Customer without undue delay, and in any event within [48]
 
 ## 9. International transfers
 
-9.1 **Hosting region:** [TBD - pending the user's choice of production host].
+9.1 **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD.
 
 9.2 **Pilot-plan staff in Tunisia.** On the Pilot plan, Chaseless staff based in Tunisia access and read Customer Personal Data (debtor names and email addresses, invoice numbers, amounts, currencies, due dates, and reminder drafts) to review drafts alongside Customer. Tunisia is not covered by an EU adequacy decision under GDPR Art. 45. Accordingly:
 
@@ -123,7 +123,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Categories of data | Debtor name; debtor email address; invoice number; amount; currency; due date; debtor time zone (optional); invoice status (open / paid / replied / promised), promised date, paid date; optional payment-history baseline consisting **only** of due-date / paid-date pairs (no names, emails, amounts or invoice numbers); reminder subject and body; reminder stage, schedule, approval and send timestamps; opt-out records (debtor email + time); once real sending is live, delivery / bounce / complaint status |
 | Special categories | None intended; prohibited |
 | Frequency | Continuous for the subscription term |
-| Nature | Storage, organisation, drafting reminder text, display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; optionally, AI rewording of draft text |
+| Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; only if Customer switches on AI assist, sending questions and Customer's invoice data (no debtor email addresses) to Google (Gemini) to generate copilot answers |
 | Purpose | Helping Customer chase its own overdue B2B invoices under its own brand |
 | Retention | Subscription term or until account deletion, then Clause 10; backups [BACKUP RETENTION: X days] |
 | Subprocessor transfers | See `subprocessors.md` |
@@ -138,7 +138,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 - Business-hours sending window, auto-pause on high bounce / complaint rates, DB health check before each batch.
 - All queries scoped to the logged-in Customer's account.
 - Sending only after explicit approval plus "still unpaid" tick; 5-day per-recipient cap; stop rules; opt-out link in every email (Clause 5).
-- AI drafting is optional and off unless configured; output rejected if it drops the opt-out link.
+- Drafts are template-only (no AI). AI assist (Gemini) is a per-customer opt-in, off by default, and needs server switches too; no debtor email addresses or internal IDs are sent; CSV data is fenced as untrusted. Browser Content-Security-Policy allows only our own origin.
 - Development uses a fake, non-delivering outbox and fake example addresses.
 
 **To be in place before launch [CONFIRM EACH]:**
@@ -152,4 +152,15 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 
 ## Annex III – Subprocessors
 
-See `subprocessors.md` / [SUBPROCESSOR LIST URL]. Pilot-plan staff access from Tunisia is described in Clause 9.2.
+Full list: `subprocessors.md` / [SUBPROCESSOR LIST URL]. Summary as of [DATE]:
+
+| Subprocessor | Purpose | Status | Location / transfer |
+|---|---|---|---|
+| Google (Gemini API) | AI assist (copilot answers) – the only default AI provider | Used only if Customer turns on the "AI assist" switch in Settings (off by default). Tier: [FREE / PAID – TBD] | TBD. **LAWYER FLAG:** on Gemini's free tier, Google may use prompts to improve its products. No real Customer Personal Data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying. Confirm the location and SCC / UK Addendum position |
+| Vercel | Hosting (demo) | Demo only; production host TBD | Hosting region: Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD |
+| Groq | Optional alternative AI provider | TBD. Behind a flag that is off by default; not approved | TBD |
+| Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See `subprocessors.md` | TBD | TBD |
+
+Not subprocessors: OpenAI (removed, not used); esm.run and other CDNs (not used: code is bundled and served from our own origin); on-device WebLLM and on-device speech recognition (no data leaves the browser).
+
+Pilot-plan staff access from Tunisia is described in Clause 9.2.

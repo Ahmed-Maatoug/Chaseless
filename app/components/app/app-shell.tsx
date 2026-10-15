@@ -15,7 +15,7 @@ import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, Command
 import { urgentCount } from './priorities';
 import { cn } from '@/lib/utils';
 
-const MODERN = ['/dashboard', '/invoices', '/settings', '/approvals', '/clients', '/wins'];
+const MODERN = ['/dashboard', '/invoices', '/settings', '/approvals', '/clients', '/wins', '/digest', '/onboarding'];
 type U = { email: string; brand: string; plan: string; isAdmin: boolean; paused: boolean };
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, key: 'd' },
@@ -33,6 +33,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
   const [cmd, setCmd] = useState(false);
   const [copilot, setCopilot] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const chaseBtn = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const path = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
@@ -102,7 +103,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
           {user.paused && <span className="ml-2 rounded-full border border-danger/40 bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger">Sending paused</span>}
           <div className="ml-auto flex items-center gap-1.5">
             <button type="button" onClick={() => setCmd(true)} aria-label="Open command menu" className="hidden h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted-foreground hover:text-foreground sm:flex lg:hidden"><Search aria-hidden className="size-3.5" />⌘K</button>
-            <button type="button" onClick={() => setCopilot(true)} className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+            <button type="button" ref={chaseBtn} onClick={() => setCopilot(true)} className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted">
               <Sparkles aria-hidden className="size-4 text-link" />Chase
               {urgent > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">{urgent}</span>}
             </button>
@@ -139,7 +140,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
 
       {/* Chase copilot */}
       <Dialog open={copilot} onOpenChange={setCopilot}>
-        <SheetContent className="max-w-lg">
+        <SheetContent className="max-w-lg" onCloseAutoFocus={(e) => { if (chaseBtn.current) { e.preventDefault(); chaseBtn.current.focus(); } }}>
           <div className="flex items-start gap-3 border-b border-border p-5">
             <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-accent text-link"><Sparkles className="size-4" /></span>
             <div className="flex-1"><DialogTitle className="font-semibold">Chase copilot</DialogTitle>

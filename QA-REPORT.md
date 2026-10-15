@@ -237,3 +237,37 @@ Snapshot built with `npm run build:safe` → `/tmp/chaseless-build` at **21:25:1
 - **v2: BLOCK.** The same 2 accessibility items from Round 4 are still open (non-modal row menu; warning badge contrast in light theme). Everything else ships.
 - **v3 batch 1: BLOCK** for enabling the flags. With flags OFF it's safe to merge (fully hidden; 404 everywhere).
   To enable: (1) a confirmation step for `draft_firmer_reminder` and no overwriting of edited drafts; (2) the copilot LLM opt-in only, not triggered by `OPENAI_API_KEY`; (3) work out why the `/500` prerender build fails intermittently.
+
+---
+# Round 6 (v2 fixes + v3 UI)
+**Snapshot:** `/tmp/qa7`, copied at **21:36:03 Tunis** (md5 of checksum list `dab0bf02e8ec97bbf9914001d30a4969`). Built there and served on :3100 (flags off) and :3101 (COPILOT/VOICE/PRIORITIES on), with a seeded DB. Both servers were stopped afterwards. I left :3000 and `/tmp/v4` alone; there were no leftover QA servers at the start.
+
+**Build: process issue, not a code bug.** `npm run build:safe` failed again (`/404` prerender, `useContext` null). The same tree builds cleanly when built directly (2/2 in this round, and passed on rebuilds in Round 5). `build:safe` always writes to the fixed path `/tmp/chaseless-build`, and other agents are running it at the same time (tar also reported `.next-build7` "file changed as we read it"), so concurrent builds overwrite each other. The tree also changed after `build:safe` copied it (`copilot/page.tsx`), so I took my own copy. **Fix:** have `build:safe` use `mktemp -d`.
+
+| Check | Result |
+|---|---|
+| Tests | unit + copilot **62/62**, pg **6/6**, e2e **22/22** (smoke test against :3100) |
+| (1) /invoices with the row menu open | **`aria-hidden-focus` FIXED** (`modal={false}`, `invoice-table.tsx:105`), in both themes and both flag states. One moderate `region` finding remains: the Radix popper renders outside a landmark. Not blocking. |
+| (2) Warning badge contrast (measured by compositing the computed colours) | **light 9.12:1** (#603116 on #f6eae1), **dark 10.57:1** (#f5d595 on #2e2616). The danger badge is 5.24 (light) and 5.81 (dark). All ≥ 4.5 ✔ |
+| (3) axe | 0 violations on /clients, /clients/[debtor], /wins, /dashboard and /copilot (flags on; 404 with flags off), in both themes and both flag states. 0 with the ⌘J panel open (flags off shows chat suggestions; flags on shows cards with Approve/Mark paid/Pin/Exclude), and 0 after a chat reply. |
+| ⌘J keyboard | Ctrl/⌘+J opens a dialog. Focus moves into it, **the focus trap holds** (40 Tabs, focus never left), and Escape closes it. **Moderate:** after Escape, focus goes to "Skip to content" instead of the Chase button that opened it (WCAG 2.4.3). Restore focus to the opener. Minor: the dialog's accessible name is a Radix id rather than a readable title; add a visible or sr-only `DialogTitle`. |
+| Push-to-talk | The mic is hidden (no on-device speech in headless Chrome), as designed. Its visible state couldn't be axe-tested here. |
+| /wins confetti | Normal motion: a canvas is created on Celebrate (moderate `region` finding on that transient canvas). **Reduced motion: no canvas, toast only** ✔ (`celebrate.tsx`, plus `disableForReducedMotion`). |
+| (5) Regressions | `markInvoice`: no session → 303, admin acting on demo's INV-1003 → no change, bad status → rejected. Checkout shows 6× "Checkout coming soon" and no `/checkout` links. All 4 legal pages say "DRAFT — NOT LEGAL ADVICE". Email safety: no send calls in the copilot, today-cards or panel code. The outbox stayed at 0 throughout. Data-honesty code is unchanged from Round 4. |
+| (6) /clients/[debtor] cross-user | Admin opening `/clients/Echo%20Media` or `/clients/Delta%20Plumbing` → **404, no demo data**. Every lookup is scoped by `uid` (`components/app/data/index.ts`). ✔ |
+| Panel "Mark paid" | A one-click write through `markInvoice` (it's the user's own action, the same as the row menu). Low: consider an undo toast. "Approve" just links to /approvals ✔ |
+
+## (7) Copilot blockers: Engineer changed them, re-tested, **FIXED**
+- **Confirm before write.** "Draft a firmer reminder for INV-1002" now returns a *proposal* (`confirm_draft` with a preview) and the draft count stays 0. Saving needs `POST /api/copilot/drafts {proposalId}`:
+  - Admin using demo's proposal → 400 "not found".
+  - Cross-origin → 403.
+  - Demo → 200, draft created (count 0 → 1), outbox still 0.
+  - Reusing the proposal → 400 "already saved".
+  - An edited draft is never overwritten; a new one is added alongside (`lib/copilot.mjs:65-95`). Model output can't confirm a proposal.
+- **LLM opt-in.** `LLM_PROVIDER` now defaults to `none` (`lib/llm.mjs:15`), so `OPENAI_API_KEY` alone no longer triggers paid calls.
+- The build flake is explained by the shared build path (see above).
+- Still open (low): WebLLM loads code from esm.run with no pin (its flag is off).
+
+## Verdicts
+- **v2: SHIP** (local preview). Both Round 4/5 accessibility blockers are fixed; everything else still passes. Follow-ups: restore focus after ⌘J, title the dialog, and the moderate `region` findings.
+- **v3 with flags on: SHIP** (local preview). The copilot has no send path, writes need confirmation, there's no cross-user access, rate limits hold, voice is on-device only, priorities are parameterized, and axe is clean. Before deploying, fix the ⌘J focus restore and make `build:safe` use a unique temp dir. Deploying still needs the user's yes.

@@ -7,7 +7,7 @@ const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-full border 
     secondary: 'border-transparent bg-accent text-accent-foreground',
     outline: 'border-border text-muted-foreground',
     success: 'border-[color-mix(in_oklab,var(--success)_30%,transparent)] bg-[color-mix(in_oklab,var(--success)_12%,transparent)] text-success',
-    warning: 'border-[color-mix(in_oklab,var(--warning)_30%,transparent)] bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] text-warning',
+    warning: 'border-[color-mix(in_oklab,var(--warning)_30%,transparent)] bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] text-[color-mix(in_oklab,var(--warning)_55%,var(--foreground))]',
     danger: 'border-[color-mix(in_oklab,var(--danger)_30%,transparent)] bg-[color-mix(in_oklab,var(--danger)_12%,transparent)] text-danger',
     info: 'border-[color-mix(in_oklab,var(--ring)_30%,transparent)] bg-[color-mix(in_oklab,var(--ring)_12%,transparent)] text-link',
   } }, defaultVariants: { variant: 'default' } });

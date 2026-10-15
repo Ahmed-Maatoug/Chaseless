@@ -5,7 +5,9 @@ import { ArrowUp, Mic, Square, ArrowRight, PlugZap } from 'lucide-react';
 import { Orb, orbLabel, type OrbState } from './orb';
 import { Typewriter } from './typewriter';
 import { cn } from '@/lib/utils';
-import { useVoice } from '@/components/copilot/use-voice';
+import { useVoice, speak } from '@/components/copilot/use-voice';
+import { useRouter } from 'next/navigation';
+import { Volume2 } from 'lucide-react';
 import { TodayCards } from '../today-cards';
 import type { CopilotResponse, PriorityCard } from '@/lib/contracts';
 
@@ -17,7 +19,12 @@ const SUGGESTIONS = ['What should I chase today?', 'Who is most overdue?', 'Summ
 
 /** Visual shell for the copilot chat. Talks to POST /api/copilot; shows a clear "not connected" state until it exists. Never sends email. */
 /** Visual shell over Engineer's POST /api/copilot and useVoice() (on-device speech only). No send capability. */
-export function CopilotChat({ enabled, voiceEnabled, onNavigate }: { enabled: boolean; voiceEnabled: boolean; onNavigate: (href: string) => void }) {
+export function CopilotChat({ enabled, voiceEnabled, onNavigate: nav, className }: { enabled: boolean; voiceEnabled: boolean; onNavigate?: (href: string) => void; className?: string }) {
+  const router = useRouter();
+  const onNavigate = nav || ((h: string) => router.push(h));
+  // Speech output mirrors Engineer's CopilotPanel: off by default; summary has no names/amounts; details only on request.
+  const [speakOn, setSpeakOn] = useState(false);
+  const [pendingDetails, setPendingDetails] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [state, setState] = useState<OrbState>('idle');
@@ -39,6 +46,7 @@ export function CopilotChat({ enabled, voiceEnabled, onNavigate }: { enabled: bo
       if (res.status === 404 || res.status === 501 || res.status === 503) throw Object.assign(new Error('offline'), { offline: true });
       const j: CopilotResponse & { error?: string } = await res.json().catch(() => ({} as any));
       if (!res.ok) { setState('idle'); push({ role: 'system', text: j.error || 'Copilot is unavailable right now. Try again in a moment.' }); scroll(); return; }
+      if (speakOn && j.speech) { speak(j.speech.summary); setPendingDetails(j.speech.details); }
       setState('speaking'); push({ role: 'assistant', text: String(j.reply || ''), actions: Array.isArray(j.actions) ? j.actions : [], cards: j.cards });
     } catch (e: any) {
       setOffline(true); setState('idle');
@@ -59,10 +67,11 @@ export function CopilotChat({ enabled, voiceEnabled, onNavigate }: { enabled: bo
     </button>) : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div className="flex items-center gap-3 px-5 pt-4 pb-2">
         <Orb state={state} size={40} />
         <div className="text-xs"><p className="font-medium text-foreground">Ask Chase</p><p className="text-muted-foreground" aria-hidden>{offline ? 'Not connected yet' : orbLabel(state)}</p></div>
+        {enabled && <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={speakOn} onChange={(e) => { setSpeakOn(e.target.checked); if (!e.target.checked) { window.speechSynthesis?.cancel(); setPendingDetails(null); } }} className="size-3.5 accent-[var(--primary)]" /><Volume2 aria-hidden className="size-3.5" />Speak replies aloud</label>}
         {offline && <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"><PlugZap aria-hidden className="size-3" />Not connected</span>}
       </div>
       <ol ref={listRef} aria-label="Conversation" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-3" aria-live="polite">
@@ -76,6 +85,8 @@ export function CopilotChat({ enabled, voiceEnabled, onNavigate }: { enabled: bo
         {micOn && voice.listening && voice.transcript && <li className="ml-auto max-w-[88%] rounded-2xl border border-dashed border-border px-3.5 py-2 text-sm text-muted-foreground">{voice.transcript}…</li>}
         {state === 'thinking' && <li aria-hidden className="flex gap-1 px-2 text-muted-foreground"><span className="typing-dot">●</span><span className="typing-dot [animation-delay:.15s]">●</span><span className="typing-dot [animation-delay:.3s]">●</span></li>}
       </ol>
+      {speakOn && pendingDetails && <div className="flex items-center gap-2 border-t border-border px-4 py-2 text-xs"><span className="text-muted-foreground">Details include names and amounts.</span>
+        <button type="button" onClick={() => { speak(pendingDetails); setPendingDetails(null); }} className="ml-auto cursor-pointer rounded-md border border-border px-2 py-1 font-medium text-foreground hover:bg-muted">Read details aloud</button></div>}
       <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="flex items-center gap-2 border-t border-border p-3">
         {ptt}
         <label htmlFor="copilot-input" className="sr-only">Message Chase copilot</label>

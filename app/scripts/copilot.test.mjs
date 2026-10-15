@@ -96,14 +96,15 @@ test('copilot: explain_reminder gives rule-based reasons and blocks', async () =
   assert.match(r.reply, /20 days overdue/); assert.match(r.reply, /step 3 of 5/); assert.match(r.reply, /outside business hours/);
   assert.ok(s.db.prepare("SELECT 1 FROM events WHERE type='why_viewed'").get());
 });
-test('copilot: firmer reminder is a DRAFT only, never approved or sent', async () => {
+test('copilot: firmer reminder is PROPOSED, saved as a DRAFT only after confirm, never approved or sent', async () => {
   const s = setup(); const r = await ask(s, 'Draft a firmer reminder for INV-3');
-  assert.equal(r.actions[0].type, 'open_draft');
+  const a = r.actions[0]; assert.equal(a.type, 'confirm_draft');
+  assert.equal(s.db.prepare('SELECT COUNT(*) c FROM reminders WHERE invoice_id=?').get(s.id('INV-3')).c, 0);
+  assert.ok(K.confirmDraftProposal(s.db, s.u, a.proposalId).ok);
   const rem = s.db.prepare('SELECT * FROM reminders WHERE invoice_id=?').all(s.id('INV-3'));
   assert.equal(rem.length, 1); assert.equal(rem[0].status, 'draft'); assert.equal(rem[0].approved_at, null);
   assert.match(rem[0].body, /\/optout\//); assert.ok(!/legal|collection|court/i.test(rem[0].body));
   assert.equal(s.db.prepare('SELECT COUNT(*) c FROM outbox').get().c, 0);
-  await ask(s, 'Draft a firmer reminder for INV-3'); assert.equal(s.db.prepare('SELECT COUNT(*) c FROM reminders WHERE invoice_id=?').get(s.id('INV-3')).c, 1);
   C.setInvoiceStatus(s.db, s.u, s.id('INV-2'), 'paid'); assert.match((await ask(s, 'firmer reminder for INV-2')).reply, /marked paid/);
 });
 test('copilot: send requests are refused and only offer review navigation', async () => {
@@ -169,13 +170,13 @@ test('LLM: provider error falls back to rules', async () => {
   const s = setup(); const r = await ask(s, "What's overdue?", { provider: { name: 'bad', chat: async () => { throw new Error('boom'); } } });
   assert.match(r.reply, /overdue/); assert.equal(r.intent, 'get_overdue');
 });
-test('LLM provider: none without key; OpenAI-compatible request shape with key', async () => {
+test('LLM provider: none without key; Gemini OpenAI-compatible request shape with key', async () => {
   assert.equal(L.makeProvider(), null);
-  process.env.LLM_API_KEY = 'test-key'; process.env.LLM_BASE_URL = 'http://llm.invalid/v1';
+  process.env.LLM_PROVIDER = 'gemini'; const saved = process.env.GEMINI_API_KEY; process.env.GEMINI_API_KEY = 'test-key';
   let req; const p = L.makeProvider({ fetchImpl: async (url, init) => { req = { url, init }; return { ok: true, json: async () => ({ choices: [{ message: { content: 'hi' } }], usage: { total_tokens: 3 } }) }; } });
-  delete process.env.LLM_API_KEY; delete process.env.LLM_BASE_URL;
+  delete process.env.LLM_PROVIDER; if (saved === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = saved;
   const r = await p.chat([{ role: 'user', content: 'x' }], []);
-  assert.equal(req.url, 'http://llm.invalid/v1/chat/completions'); assert.match(req.init.headers.authorization, /Bearer test-key/); assert.equal(r.message.content, 'hi');
+  assert.equal(req.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'); assert.match(req.init.headers.authorization, /Bearer test-key/); assert.equal(r.message.content, 'hi');
 });
 test('rate limit bucket for copilot', async () => { const R = await import('../lib/ratelimit.mjs'); assert.deepEqual(R.LIMITS.copilot, [30, 60e3]); });
 
@@ -197,4 +198,16 @@ test('streak counts reviews and mark-paid, never approvals', () => {
   C.logEvent(s.db, s.u, 'card_action', { action: 'snooze' });
   const today = new Date(); const wd = today.getUTCDay();
   assert.equal(I.getStreak(s.db, s.u, today).days, wd === 0 || wd === 6 ? 0 : 1);
+});
+test('cards carry the real invoice number; model never sees internal ids', async () => {
+  const s = setup(); const cards = P.getTodayCards(s.db, s.u, T);
+  assert.ok(cards.every((c) => /^INV-\d+$/.test(c.invoiceNo)));
+  const m = K.forModel({ cards, draft_id: 9, invoices: [{ id: 1, invoice_no: 'INV-1' }] });
+  assert.ok(!/"(invoiceId|id|draft_id|invoice_id|reminder_id)"/.test(JSON.stringify(m))); assert.ok(JSON.stringify(m).includes('INV-1'));
+  const p = { name: 'mock', seen: [], i: 0, async chat(msgs) { this.seen.push(JSON.parse(JSON.stringify(msgs))); return this.i++ ? { message: { content: 'x' }, usage: {} } : { message: { tool_calls: [{ id: 'a', function: { name: 'get_today_cards', arguments: '{}' } }] }, usage: {} }; } };
+  const r = await ask(s, 'who to chase', { provider: p });
+  const tool = p.seen[1].find((x) => x.role === 'tool').content;
+  assert.ok(!/invoiceId|"id"/.test(tool)); assert.match(tool, /invoiceNo":"INV-1"/); assert.match(p.seen[0][0].content, /invoice number/);
+  assert.ok(r.cards[0].invoiceId > 0); // UI still gets ids for actions
+  assert.match((await ask(s, 'who should I chase today')).reply, /Big Ltd, INV-1 \(/);
 });

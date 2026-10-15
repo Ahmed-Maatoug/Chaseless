@@ -1,24 +1,25 @@
-// LLM provider abstraction. All providers speak the OpenAI-compatible chat-completions + tools format.
-// LLM_PROVIDER = openai (default) | gemini | groq | none. Keys come from env only; none are set in this repo.
-//   openai: LLM_API_KEY or OPENAI_API_KEY, base https://api.openai.com/v1, model gpt-4o-mini
-//   gemini: GEMINI_API_KEY (or LLM_API_KEY), base https://generativelanguage.googleapis.com/v1beta/openai, model gemini-flash-latest
-//   groq:   GROQ_API_KEY (or LLM_API_KEY),   base https://api.groq.com/openai/v1, model llama-3.3-70b-versatile
-// LLM_BASE_URL / LLM_MODEL override the preset. LLM_COST_PER_1K (USD) feeds llm_tokens events.
-// Privacy mode (WebLLM) runs in the browser and never uses these server providers: see components/copilot/use-webllm.ts.
+// LLM provider abstraction (server side). OpenAI-compatible chat-completions + tools wire format.
+// APPROVED provider: Gemini only. Groq exists only behind FLAG_GROQ=1 (off by default). No OpenAI path.
+// LLM_PROVIDER = none (default) | gemini | groq.  Keys come from env only and are never logged.
+//   gemini: GEMINI_API_KEY, host generativelanguage.googleapis.com, model gemini-2.5-flash
+//   groq:   GROQ_API_KEY + FLAG_GROQ=1, host api.groq.com, model llama-3.3-70b-versatile
+// LLM_MODEL overrides the model. (No base-URL override: hosts are fixed to the allow-list below.)
+// The copilot additionally needs COPILOT_LLM_ENABLED=1 AND the client's opt-in (copilotProvider). See AI-PROVIDERS.md.
 export const PRESETS = {
-  openai: { keyEnv: ['LLM_API_KEY', 'OPENAI_API_KEY'], base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-  gemini: { keyEnv: ['GEMINI_API_KEY', 'LLM_API_KEY'], base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-flash-latest' },
-  groq: { keyEnv: ['GROQ_API_KEY', 'LLM_API_KEY'], base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+  gemini: { keyEnv: 'GEMINI_API_KEY', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+  groq: { keyEnv: 'GROQ_API_KEY', base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', flag: 'FLAG_GROQ' },
 };
-export function providerName() { return String(process.env.LLM_PROVIDER || 'openai').toLowerCase(); }
+export const ALLOWED_HOSTS = Object.values(PRESETS).map((p) => new URL(p.base).host);
+export function providerName() { return String(process.env.LLM_PROVIDER || 'none').toLowerCase(); }
 function resolve() {
   const name = providerName();
   if (name === 'none') return null;
   const p = PRESETS[name];
-  if (!p) throw new Error(`Unknown LLM_PROVIDER ${name} (use openai, gemini, groq or none)`);
-  const key = p.keyEnv.map((k) => process.env[k]).find(Boolean);
+  if (!p) throw new Error(`Unknown LLM_PROVIDER ${name} (use gemini, groq or none)`);
+  if (p.flag && process.env[p.flag] !== '1') return null; // groq: off unless FLAG_GROQ=1
+  const key = process.env[p.keyEnv];
   if (!key) return null;
-  return { name, key, base: (process.env.LLM_BASE_URL || p.base).replace(/\/$/, ''), model: process.env.LLM_MODEL || p.model };
+  return { name, key, base: p.base, model: process.env.LLM_MODEL || p.model };
 }
 export function llmConfigured() { try { return !!resolve(); } catch { return false; } }
 export function makeProvider({ fetchImpl = globalThis.fetch } = {}) {
@@ -38,3 +39,12 @@ export function makeProvider({ fetchImpl = globalThis.fetch } = {}) {
     },
   };
 }
+
+/** Copilot LLM gate: COPILOT_LLM_ENABLED=1 (server) AND the client's own opt-in AND a configured provider.
+ * Otherwise null → rules only, and no invoice data leaves the server. */
+export function copilotLlmAllowed(db, clientId) {
+  if (process.env.COPILOT_LLM_ENABLED !== '1') return false;
+  try { return !!db.prepare('SELECT copilot_llm_opt_in FROM users WHERE id=?').get(clientId)?.copilot_llm_opt_in; } catch { return false; }
+}
+export function copilotProvider(db, clientId, opts = {}) { return copilotLlmAllowed(db, clientId) ? makeProvider(opts) : null; }
+export function setCopilotLlmOptIn(db, clientId, on) { db.prepare('UPDATE users SET copilot_llm_opt_in=? WHERE id=?').run(on ? 1 : 0, clientId); }

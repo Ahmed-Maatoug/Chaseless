@@ -33,13 +33,13 @@ Chaseless is business-to-business software. It helps small service businesses dr
 
 | Category | What exactly (from the current product) | Source |
 |---|---|---|
-| Waitlist data | Email address, sign-up time | You, via the landing page form |
+| Waitlist data | Email address, sign-up time, plan interest | The waitlist form is switched off on the demo. If it is enabled later, we collect this from you via the landing page. **We will not contact waitlist sign-ups until this Privacy Policy is approved and published** |
 | Account data | Login email address, password (stored only as a salted scrypt hash, never in plain text), business name used to sign reminders, account creation time | You, at sign-up |
 | Session data | A random session token stored in a first-party, HttpOnly cookie named `sid` and in our database, with creation time | Generated when you log in |
 | Billing data | Plan purchased, amount, currency, transaction status. Card details are handled by our payment provider, not by us | [PAYMENT PROVIDER – TBD: likely Paddle as merchant of record, Lemon Squeezy as backup; not yet confirmed]. If a merchant of record is used, it sells to you directly and is an independent controller of the payment data it collects under its own privacy notice [LINK TBD] |
 | Product usage events (planned) | Pages viewed (landing, pricing), UTM source/campaign, referrer, onboarding steps, reminder workflow events (drafted, edited, approved, sent, bounced, opted out), plan interest, cancellation reason | Our own first-party event log, stored in our own database. No cookies, no local-storage or similar device identifiers, and no third-party analytics scripts are used for analytics. Logged-in events may be linked to your account. [CONFIRM BEFORE LAUNCH – not yet built; confirm whether IP address is stored with events] |
 | Support and correspondence | Anything you send us by email or chat | You |
-| Technical logs | IP address, user agent, request logs kept by our hosting provider | [HOSTING PROVIDER – TBD] [CONFIRM LOG CONTENTS AND RETENTION] |
+| Technical logs | IP address, user agent, request logs kept by our hosting provider | Vercel (demo hosting; production host TBD) [CONFIRM LOG CONTENTS AND RETENTION] |
 
 ### B. Data we process for customers (as processor)
 
@@ -61,9 +61,9 @@ We do not intend to collect special-category data (GDPR Art. 9) or data about ch
 | Create and secure your account, log you in | Account, session | Contract (Art. 6(1)(b)) |
 | Provide the Service: import invoices, draft, let you approve and send reminders, apply the safety rules | Account, customer data (as processor) | Contract; for customer data, the customer's instructions under the DPA |
 | Pilot plan: our team reviews drafts alongside you | Customer data (as processor), including debtor names, email addresses and invoice details | Customer's instructions under the DPA. Reviewing staff are based in Tunisia (see Section 7) |
-| Optional AI features (only if enabled): rewording drafts, and the planned copilot (Section 6A) | Reminder draft body, which includes debtor name, invoice number, amount, due date and opt-out link | Customer's instructions under the DPA. [CONFIRM: on/off per customer, and disclosed at sign-up] |
+| Optional AI assist (copilot answers), only if the customer switches it on (Section 6A) | The question asked and that customer's invoice data (invoice numbers, debtor names, amounts, currencies, due dates, status, notes). No debtor email addresses | Customer's instructions under the DPA (opt-in switch in Settings, off by default) |
 | Take payments and keep tax records | Billing | Contract; legal obligation (Art. 6(1)(c)) |
-| Waitlist updates about launch | Waitlist email | Consent (Art. 6(1)(a)), which you can withdraw at any time. [CONFIRM consent wording on form] |
+| Waitlist updates about launch (only after this Policy is approved and published) | Waitlist email | Consent (Art. 6(1)(a)), which you can withdraw at any time. [CONFIRM consent wording on form] |
 | Measure and improve the product, detect abuse, monitor deliverability (bounce / spam / opt-out rates) | Usage events, logs, delivery data | Legitimate interests (Art. 6(1)(f)): running a safe, reliable B2B service. [LIA TO BE DOCUMENTED] |
 | Comply with law, enforce our Terms, handle disputes | Any relevant data | Legal obligation; legitimate interests |
 
@@ -77,13 +77,17 @@ We do not sell personal data, we do not use it for cross-context behavioural adv
 
 If this changes we will update this section and ask for consent where required (ePrivacy Directive / UK PECR). [CONFIRM COOKIE AND STORAGE LIST AT LAUNCH]
 
-## 6A. Planned copilot, AI and voice features [ALL TBD – not built; providers not chosen]
+## 6A. AI assist (copilot), voice and on-device features
 
-A planned "copilot" (spec v1.1) will suggest who to chase, explain each reminder and accept typed or spoken commands. It never sends anything itself: every send still needs your explicit approval and the "still unpaid" tick. Before it launches, we will name every provider here and in the subprocessor list.
+The copilot suggests who to chase, explains each reminder and answers questions. It never sends anything itself: every send still needs your explicit approval and the "still unpaid" tick. Reminder drafts are written from templates and never use AI.
 
-- **LLM provider [TBD]:** the copilot sends invoice and debtor data (e.g. debtor name, amount, days overdue, draft text) and your typed commands to a large-language-model provider. Imported CSV text is treated as data, not instructions. The current optional draft-rewording feature uses OpenAI only if configured.
-- **Paid voice [TBD]:** if we offer paid voice through OpenAI Realtime or ElevenLabs, your voice audio and the content of spoken replies would go to that provider, which would be another subprocessor. Not in v1.1 unless approved.
-- **Browser speech recognition:** speech recognition built into your browser sends audio to a cloud speech service run by the browser vendor **unless it runs on your device**. The copilot spec only enables the microphone when on-device recognition is available (otherwise only typed commands work), and uses no cloud speech in v1.1 unless separately approved. [CONFIRM AT BUILD]
+- **Google (Gemini) – the only default AI provider, opt-in.** AI assist is **off by default**. It is used only if you turn on the "AI assist" switch in Settings. When it's on, your question and your own invoice data (invoice numbers, debtor names, amounts, currencies, due dates, status, notes, scores) are sent to Google's Gemini API to generate an answer. Debtor email addresses are not sent. Imported CSV text is treated as data, never as instructions. When it's off, answers are rule-based and nothing is sent to any AI provider.
+- **Gemini free tier:** on Gemini's free tier, Google may use prompts and responses to improve its products. [LAWYER FLAG: no real customer data may go through the free tier before legal sign-off; move to a paid tier once customers are paying, and confirm Google's data-use terms, processing location and transfer mechanism.] Tier in use: [FREE / PAID – TBD].
+- **Groq [TBD]:** an optional alternative provider exists in the code behind a flag that is off by default. It is not approved and is not used.
+- **OpenAI:** not used. The former OpenAI path has been removed.
+- **On-device "privacy mode" (WebLLM):** an optional mode runs the AI model in your own browser, so no data goes to any AI provider. Off by default and not yet available.
+- **Paid voice [TBD]:** if we offer paid voice through OpenAI Realtime or ElevenLabs, your voice audio and the content of spoken replies would go to that provider, which would be another subprocessor. Not used unless approved.
+- **Browser speech recognition:** speech recognition built into your browser sends audio to a cloud speech service run by the browser vendor **unless it runs on your device**. Chaseless only enables the microphone when on-device recognition is available (otherwise only typed commands work).
 - Voice is opt-in and off by default; spoken replies use your browser's text-to-speech and are off by default.
 
 ## 6. Who we share data with
@@ -95,7 +99,7 @@ A planned "copilot" (spec v1.1) will suggest who to chase, explain each reminder
 
 ## 7. International transfers
 
-**Hosting region:** [TBD - pending the user's choice of production host].
+**Hosting:** the demo is hosted on Vercel. **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD. AI assist, when switched on, sends data to Google (Gemini); its processing location and transfer mechanism are [TBD – LAWYER TO CONFIRM]. On the demo only, AI assist is switched on for fake sample data and a "Sample data, AI on" banner is shown; real accounts are off by default.
 
 **Staff access from Tunisia.** During the Pilot plan, our staff based in Tunisia access and read customer account data and the invoice and debtor data customers upload (debtor names and email addresses, invoice numbers, amounts, currencies, due dates and reminder drafts) in order to review drafts alongside the customer. Tunisia does not have an adequacy decision from the European Commission. [LAWYER TO CONFIRM: Tunisia's status under UK adequacy regulations ("data bridges").] For these transfers we rely on the EU Standard Contractual Clauses (Commission Implementing Decision (EU) 2021/914) and, for UK data, the UK International Data Transfer Agreement (IDTA) or the UK Addendum to the EU SCCs, together with a transfer risk assessment and supplementary measures [DESCRIBE, e.g. access controls, no local copies, encryption in transit]. [LAWYER TO CONFIRM transfer mechanism, module(s), and whether the Tunisian entity or individuals are employees, contractors or a separate legal entity: [TUNISIA STAFF ENTITY / ENGAGEMENT TYPE].]
 
@@ -107,7 +111,7 @@ You can ask for a copy of the relevant safeguards at [PRIVACY EMAIL].
 
 | Data | Retention |
 |---|---|
-| Waitlist email | Until launch plus [X MONTHS], or until you unsubscribe |
+| Waitlist email | Until launch plus [X MONTHS], or until you unsubscribe. |
 | Account data | While your account is active, then [X DAYS] |
 | Customer invoice and reminder data | For the subscription term, then deleted or returned within [X DAYS] per the DPA |
 | Opt-out records | Kept while the account exists. When the account is deleted, only a hashed suppression list of opted-out email addresses is kept, so those people are never contacted again ([SUPPRESSION LIST RETENTION – TBD]) |

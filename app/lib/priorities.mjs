@@ -69,7 +69,7 @@ export function getTodayCards(db, clientId, today = Date.now(), limit = 5) {
     const h = health[inv.debtor_name];
     // Client health is folded in as an explanation only (it does not change the score).
     if (h) s.reasons.push(`Client health: ${h.band} (${h.score}/100)${h.reasons.length ? ' — ' + h.reasons.join('; ') : ''}`);
-    cards.push({ invoiceId: inv.id, debtor: inv.debtor_name, amount: inv.amount, currency: inv.currency, daysOverdue: s.daysOverdue, score: s.score, reasons: s.reasons, pinned: s.pinned });
+    cards.push({ invoiceId: inv.id, invoiceNo: inv.invoice_no, debtor: inv.debtor_name, amount: inv.amount, currency: inv.currency, daysOverdue: s.daysOverdue, score: s.score, reasons: s.reasons, pinned: s.pinned });
   }
   cards.sort((a, b) => (b.pinned - a.pinned) || (b.score - a.score) || (b.amount - a.amount));
   return cards.slice(0, limit);

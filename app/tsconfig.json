@@ -36,9 +36,11 @@
     ".next-build2/types/**/*.ts",
     ".next-build3/types/**/*.ts",
     ".next-build4/types/**/*.ts",
+    ".next-build5/types/**/*.ts",
+    ".next-build7/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-build5/types/**/*.ts"
+    ".next-build8/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

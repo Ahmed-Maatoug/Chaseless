@@ -24,7 +24,16 @@ export function TodayCards({ initial, onNavigate }: { initial: PriorityCard[]; o
     const fd = new FormData(); fd.set('id', String(c.invoiceId)); fd.set('status', 'paid');
     const r = await markInvoice(fd);
     if (r.ok === false) toast.error(r.why || 'Could not update invoice');
-    else { setCards(x => x.filter(y => y.invoiceId !== c.invoiceId)); toast.success(`${c.debtor} marked paid`, { description: 'Reminders for this invoice have stopped.' }); }
+    else {
+      let idx = -1; setCards(x => { idx = x.findIndex(y => y.invoiceId === c.invoiceId); return x.filter(y => y.invoiceId !== c.invoiceId); });
+      toast.success(`${c.debtor} marked paid`, { description: 'Reminders for this invoice have stopped.', duration: 8000, action: { label: 'Undo', onClick: async () => {
+        const u = new FormData(); u.set('id', String(c.invoiceId)); u.set('status', 'undo_paid');
+        const r2 = await markInvoice(u);
+        if (r2.ok === false) { toast.error(r2.why || 'Could not reopen invoice'); return; }
+        setCards(x => { const n = x.filter(y => y.invoiceId !== c.invoiceId); n.splice(idx < 0 ? n.length : Math.min(idx, n.length), 0, c); return n; });
+        toast(`${c.debtor} reopened`);
+      } } });
+    }
   });
   if (!cards.length) return <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Nobody needs a nudge today.</p>;
   const btn = 'inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 [&_svg]:size-3.5';

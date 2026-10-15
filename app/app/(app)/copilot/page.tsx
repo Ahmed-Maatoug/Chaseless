@@ -14,6 +14,6 @@ export default async function Page() {
   return (<div className="legacy">
     <h1>Copilot</h1>
     {pri && <section aria-labelledby="today-h"><h2 id="today-h">Here&apos;s who to nudge today</h2><TodayCardsLive initial={cards} /></section>}
-    {copilot && <CopilotPanel voiceEnabled={isEnabled('voice', db)} />}
+    {copilot && <CopilotPanel voiceEnabled={isEnabled('voice', db)} llmAvailable={process.env.COPILOT_LLM_ENABLED === '1'} llmOptIn={!!u.copilot_llm_opt_in} />}
   </div>);
 }

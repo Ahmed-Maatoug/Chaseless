@@ -12,8 +12,8 @@ const capture = () => { const c = {}; c.fetchImpl = async (url, init) => { c.url
 
 // ---------- providers (mocked, no network, no sign-ups) ----------
 test('provider: none configured by default', () => { assert.equal(L.makeProvider(), null); assert.equal(L.llmConfigured(), false); });
-for (const [name, keyEnv, base, model] of [['gemini', 'GEMINI_API_KEY', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-flash-latest'], ['groq', 'GROQ_API_KEY', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile']]) {
-  test(`provider: ${name} adapter (OpenAI-compatible endpoint, ${keyEnv})`, async () => withEnv({ LLM_PROVIDER: name, [keyEnv]: 'k-test' }, async () => {
+for (const [name, keyEnv, base, model] of [['gemini', 'GEMINI_API_KEY', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-2.5-flash'], ['groq', 'GROQ_API_KEY', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile']]) {
+  test(`provider: ${name} adapter (OpenAI-compatible endpoint, ${keyEnv})`, async () => withEnv({ LLM_PROVIDER: name, [keyEnv]: 'k-test', ...(name === 'groq' ? { FLAG_GROQ: '1' } : {}) }, async () => {
     const c = capture(); const p = L.makeProvider({ fetchImpl: c.fetchImpl });
     assert.equal(p.name, `${name}:${model}`);
     const r = await p.chat([{ role: 'user', content: 'hi' }], []);
@@ -26,7 +26,7 @@ test('provider: LLM_PROVIDER=none disables even with a key; unknown provider thr
   assert.equal(L.makeProvider(), null);
   process.env.LLM_PROVIDER = 'bogus'; assert.throws(() => L.makeProvider(), /Unknown LLM_PROVIDER/); assert.equal(L.llmConfigured(), false);
 }));
-test('copilot through a mocked groq provider: tokens logged with provider name', async () => withEnv({ LLM_PROVIDER: 'groq', GROQ_API_KEY: 'k' }, async () => {
+test('copilot through a mocked groq provider: tokens logged with provider name', async () => withEnv({ LLM_PROVIDER: 'groq', GROQ_API_KEY: 'k', FLAG_GROQ: '1' }, async () => {
   const { db, u } = fresh(); const c = capture();
   const r = await K.askCopilot(db, u, 'hi', { provider: L.makeProvider({ fetchImpl: c.fetchImpl }), today: T });
   assert.equal(r.reply, 'ok'); assert.match(JSON.parse(db.prepare("SELECT props FROM events WHERE type='llm_tokens'").get().props).provider, /^groq:/);
@@ -41,9 +41,10 @@ test('privacy mode (WebLLM): server returns tool data + local prompt, never call
     assert.equal(JSON.parse(db.prepare("SELECT props FROM events WHERE type='copilot_query'").get().props).engine, 'webllm');
   } finally { globalThis.fetch = orig; }
 }));
-test('WebLLM hook is lazy: no static import of web-llm in the bundle sources', () => {
+test('WebLLM hook is lazy and same-origin: dynamic import of the npm package, no static import, no CDN', () => {
   const src = fs.readFileSync(new URL('../components/copilot/use-webllm.ts', import.meta.url), 'utf8');
-  assert.ok(!/^import .*web-llm/m.test(src)); assert.match(src, /import\(\/\* webpackIgnore: true \*\/ WEBLLM_URL\)/);
+  assert.ok(!/^import .*web-llm/m.test(src)); assert.match(src, /await import\('@mlc-ai\/web-llm'\)/);
+  assert.ok(!/https?:\/\//.test(src.replace(/^\/\/.*$/gm, ''))); // no absolute URLs in code
 });
 
 // ---------- onboarding + sandbox ----------

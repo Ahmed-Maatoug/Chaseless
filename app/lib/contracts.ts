@@ -2,8 +2,9 @@
 // Implementations: lib/priorities.mjs, lib/insights.mjs, lib/copilot.mjs, lib/flags.mjs, components/copilot/use-voice.ts.
 export type Money = { currency: string; amount: number };
 
-export type CopilotActionType = 'open_batch_for_review' | 'open_draft';
-export type CopilotAction = { type: CopilotActionType; href: string };
+export type CopilotActionType = 'open_batch_for_review' | 'open_draft' | 'confirm_draft';
+/** confirm_draft: show `preview` and a "Save draft" button that POSTs {proposalId} to href (/api/copilot/drafts). Nothing is written until then. */
+export type CopilotAction = { type: CopilotActionType; href: string; proposalId?: string; preview?: { subject: string; body: string } };
 /** POST /api/copilot  body: CopilotRequest  → CopilotResponse (non-streaming). */
 export type CopilotRequest = { message: string; mode?: 'typed' | 'voice' };
 export type CopilotResponse = {
@@ -21,10 +22,12 @@ export type CopilotResponse = {
 export type VoiceState = {
   supported: boolean; listening: boolean; transcript: string; error?: string;
   start: () => void; stop: () => void;
+  /** Keyboard push-to-talk: ignores event.repeat. */
+  keyDown?: (e: { key: string; repeat: boolean; preventDefault: () => void }) => void; keyUp?: (e: { key: string }) => void;
 };
 
 export type PriorityCard = {
-  invoiceId: number; debtor: string; amount: number; currency: string;
+  invoiceId: number; /** The client's own invoice number (cite this; invoiceId is internal). */ invoiceNo: string; debtor: string; amount: number; currency: string;
   daysOverdue: number; score: number; reasons: string[]; pinned: boolean;
 };
 

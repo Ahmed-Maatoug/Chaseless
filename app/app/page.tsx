@@ -1,4 +1,5 @@
 import { db, currentUser } from '@/lib/server';
+import Link from 'next/link';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { logEvent } from '@/lib/core.mjs';
@@ -6,11 +7,13 @@ import { hero, problem, steps, why, plans, pricingNote, faq, footerCta, checkout
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Reveal } from '@/components/reveal';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
+import { waitlistDisabled } from '@/lib/preview';
 import { ProductMockup } from '@/components/marketing/product-mockup';
 import { ArrowRight, Check, ShieldCheck, PenLine, BadgeCheck, LayoutDashboard, ChevronDown, Briefcase, Lightbulb, Wrench, Clock, Ban, MailCheck } from 'lucide-react';
 
 async function joinWaitlist(fd: FormData) {
   'use server';
+  if (waitlistDisabled()) return; // demo: no waitlist collection
   const email = String(fd.get('email') || '').trim().toLowerCase();
   const utm = String(fd.get('utm_source') || '') || null;
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -190,16 +193,19 @@ export default async function Home(props: any) {
           <div className="relative">
             <h2 id="waitlist-title" className="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">{footerCta}</h2>
             <p className="mx-auto mt-4 max-w-lg text-zinc-300">Join the waitlist and we’ll let you know when checkout opens.</p>
+            {waitlistDisabled() ? <p role="note" className="mx-auto mt-8 max-w-xl rounded-md border border-white/15 bg-white/5 p-3 text-sm text-zinc-200">The waitlist is closed on this demo. Log in with the demo account to try Chaseless.</p> : <>
             <form action={joinWaitlist} className="mx-auto mt-8 flex max-w-xl flex-col gap-2.5 sm:flex-row">
               <input type="hidden" name="utm_source" value={utm || ''} />
               <label htmlFor="wl-email" className="sr-only">Work email</label>
-              <input id="wl-email" name="email" type="email" required autoComplete="email" placeholder="you@business.com" className="h-11 flex-1 rounded-md border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-indigo-400" />
+              <input id="wl-email" name="email" type="email" aria-describedby="wl-notice" required autoComplete="email" placeholder="you@business.com" className="h-11 flex-1 rounded-md border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-indigo-400" />
               <label htmlFor="wl-plan" className="sr-only">Plan you’re interested in</label>
               <select id="wl-plan" name="plan_interest" defaultValue="pilot" className="h-11 rounded-md border border-white/15 bg-zinc-900 px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-indigo-400">
                 {plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               <Button size="lg" variant="white">Join the waitlist</Button>
             </form>
+            <p id="wl-notice" className="mx-auto mt-3 max-w-xl text-xs text-zinc-300">We&apos;ll only use your email to tell you about Chaseless. Unsubscribe anytime. See our <Link href="/privacy" className="text-white underline underline-offset-2">privacy policy (draft)</Link>.</p>
+            </>}
             <p className="mt-6 text-sm"><a href="/signup" className="text-zinc-300 underline underline-offset-4 hover:text-white">Or create an account and try it with your own CSV →</a></p>
           </div>
         </Reveal>

@@ -33,10 +33,16 @@ export function openDb(file) {
   addCol(db, `ALTER TABLE invoices ADD COLUMN promised_date TEXT`);
   addCol(db, `ALTER TABLE invoices ADD COLUMN paid_date TEXT`);
   addCol(db, `ALTER TABLE users ADD COLUMN tone TEXT`);
+  addCol(db, `ALTER TABLE users ADD COLUMN copilot_llm_opt_in INTEGER NOT NULL DEFAULT 0`);
+  addCol(db, `ALTER TABLE reminders ADD COLUMN edited INTEGER NOT NULL DEFAULT 0`);
+  addCol(db, `ALTER TABLE invoices ADD COLUMN notes TEXT`);
+  db.exec(`CREATE TABLE IF NOT EXISTS draft_proposals(id TEXT PRIMARY KEY, client_id INTEGER NOT NULL, invoice_id INTEGER NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
   addCol(db, `ALTER TABLE users ADD COLUMN sending_domain TEXT`);
   addCol(db, `ALTER TABLE users ADD COLUMN domain_records_added INTEGER NOT NULL DEFAULT 0`);
   addCol(db, `ALTER TABLE users ADD COLUMN onboarding_dismissed INTEGER NOT NULL DEFAULT 0`);
   addCol(db, `ALTER TABLE invoices ADD COLUMN is_sandbox INTEGER NOT NULL DEFAULT 0`);
+  addCol(db, `ALTER TABLE invoices ADD COLUMN prev_status TEXT`);
+  addCol(db, `ALTER TABLE invoices ADD COLUMN prev_promised_date TEXT`);
   addCol(db, `ALTER TABLE invoices ADD COLUMN is_baseline INTEGER NOT NULL DEFAULT 0`); // legacy, always 0 now
   db.exec(`CREATE TABLE IF NOT EXISTS baseline(id INTEGER PRIMARY KEY, client_id INTEGER NOT NULL, due_date TEXT NOT NULL, paid_date TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
   db.exec(`CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT NOT NULL, props TEXT NOT NULL DEFAULT '{}', utm_source TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
@@ -139,7 +145,7 @@ export function deleteAccount(db, userId) {
     for (const t of ['invoices', 'optouts', 'sessions', 'password_resets']) db.prepare(`DELETE FROM ${t} WHERE user_id=?`).run(userId);
     db.prepare('DELETE FROM events WHERE client_id=?').run(userId);
     db.prepare('DELETE FROM baseline WHERE client_id=?').run(userId);
-    for (const [t, c] of [['digest_links', 'client_id'], ['debtor_prefs', 'client_id']]) { try { db.prepare(`DELETE FROM ${t} WHERE ${c}=?`).run(userId); } catch {} }
+    for (const [t, c] of [['digest_links', 'client_id'], ['debtor_prefs', 'client_id'], ['draft_proposals', 'client_id']]) { try { db.prepare(`DELETE FROM ${t} WHERE ${c}=?`).run(userId); } catch {} }
     db.prepare('DELETE FROM users WHERE id=?').run(userId);
     logEvent(db, null, 'account_deleted', { plan: u.plan });
   })();
@@ -151,7 +157,7 @@ export function activeInvoiceCount(db, userId) {
   return db.prepare(`SELECT COUNT(*) c FROM invoices WHERE user_id=? AND is_baseline=0 AND status IN ('open','replied','promised')`).get(userId).c;
 }
 
-export const EVENT_TYPES = ['landing_view','pricing_view','waitlist_signup','checkout_started','checkout_paid','onboarding_started','domain_verified','invoices_imported','first_batch_approved','reminder_drafted','reminder_edited','reminder_approved','reminder_sent','email_bounced','spam_complaint','opt_out','debtor_replied','promise_to_pay','invoice_paid','client_cancelled','account_deleted','copilot_opened','copilot_query','llm_tokens','card_shown','card_action','why_viewed','debtor_pref','draft_firmer','onboarding_step','sandbox_loaded','sandbox_cleared','digest_viewed'];
+export const EVENT_TYPES = ['landing_view','invoice_paid_undone','pricing_view','waitlist_signup','checkout_started','checkout_paid','onboarding_started','domain_verified','invoices_imported','first_batch_approved','reminder_drafted','reminder_edited','reminder_approved','reminder_sent','email_bounced','spam_complaint','opt_out','debtor_replied','promise_to_pay','invoice_paid','client_cancelled','account_deleted','copilot_opened','copilot_query','llm_tokens','card_shown','card_action','why_viewed','debtor_pref','draft_firmer','onboarding_step','sandbox_loaded','sandbox_cleared','digest_viewed','draft_proposed','draft_confirmed','copilot_llm_opt_in'];
 /** First-party event log. No cookies or client IDs for anonymous visitors; client_id only for signed-in clients. */
 export function logEvent(db, clientId, type, props = {}, utmSource = null) {
   if (!EVENT_TYPES.includes(type)) throw new Error(`unknown event ${type}`);
@@ -185,7 +191,7 @@ export function editDraft(db, userId, reminderId, subject, body) {
   if (!r) return false;
   if (!body.includes(`/optout/${r.optout_token}`)) body += `\n\n--\nDon't want these reminders? Opt out: ${r.body.match(/https?:\S*\/optout\/\S+/)?.[0] || ''}`;
   if (subject === r.subject && body === r.body) return true;
-  db.prepare('UPDATE reminders SET subject=?, body=? WHERE id=?').run(subject, body, reminderId);
+  db.prepare('UPDATE reminders SET subject=?, body=?, edited=1 WHERE id=?').run(subject, body, reminderId);
   logEvent(db, userId, 'reminder_edited', { reminder_id: reminderId });
   return true;
 }
@@ -268,11 +274,11 @@ export function importCsv(db, userId, text) {
   if (!lines.length) return { imported, errors: ['Empty file'] };
   const hasHeader = /name/i.test(lines[0]) && /email/i.test(lines[0]);
   const start = hasHeader ? 1 : 0;
-  const DEF = ['debtor_name', 'debtor_email', 'invoice_no', 'amount', 'currency', 'due_date', 'debtor_tz'];
+  const DEF = ['debtor_name', 'debtor_email', 'invoice_no', 'amount', 'currency', 'due_date', 'debtor_tz', 'notes'];
   if (hdr0(lines[0]).includes('paid_date')) return { imported: 0, errors: ['This import is for unpaid invoices only. Remove the paid_date column; add past payments on the "Set your baseline" page instead.'] };
   const hdr = hasHeader ? splitCsvLine(lines[0]).map((h) => h.toLowerCase()) : DEF;
   const col = (cells, k) => { const i = hdr.indexOf(k); return i >= 0 ? cells[i] : undefined; };
-  const ins = db.prepare('INSERT OR IGNORE INTO invoices(user_id,debtor_name,debtor_email,invoice_no,amount,currency,due_date,optout_token,debtor_tz) VALUES(?,?,?,?,?,?,?,?,?)');
+  const ins = db.prepare('INSERT OR IGNORE INTO invoices(user_id,debtor_name,debtor_email,invoice_no,amount,currency,due_date,optout_token,debtor_tz,notes) VALUES(?,?,?,?,?,?,?,?,?,?)');
   const user = db.prepare('SELECT plan FROM users WHERE id=?').get(userId);
   const plan = user?.plan || 'starter'; const cap = PLAN_CAPS[plan] ?? PLAN_CAPS.starter;
   const newActive = lines.slice(start).filter((l) => { const c = splitCsvLine(l); return !db.prepare('SELECT 1 FROM invoices WHERE user_id=? AND invoice_no=?').get(userId, col(c, 'invoice_no') || ''); }).length;
@@ -280,12 +286,12 @@ export function importCsv(db, userId, text) {
   if (current + newActive > cap) return { imported: 0, errors: [`Plan limit: your ${plan} plan allows ${cap} active invoices. You have ${current} and this file adds ${newActive}. Nothing was imported — remove ${current + newActive - cap} row(s), mark invoices paid, or upgrade.`], capBlocked: true };
   for (let i = start; i < lines.length; i++) {
     const cells = splitCsvLine(lines[i]);
-    const [name, email, no, amount, cur, due, tz] = DEF.map((k) => col(cells, k));
+    const [name, email, no, amount, cur, due, tz, notes] = DEF.map((k) => col(cells, k));
     const amt = Number(amount);
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email || '') || !no || !isFinite(amt) || amt <= 0 || !/^[A-Za-z]{3}$/.test(cur || '') || isNaN(Date.parse(due))) {
       errors.push(`Line ${i + 1}: invalid row`); continue;
     }
-    const r = ins.run(userId, name, email.toLowerCase(), no, amt, cur.toUpperCase(), iso(due), crypto.randomBytes(16).toString('hex'), tz || 'UTC');
+    const r = ins.run(userId, name, email.toLowerCase(), no, amt, cur.toUpperCase(), iso(due), crypto.randomBytes(16).toString('hex'), tz || 'UTC', notes ? String(notes).slice(0, 500) : null);
     if (r.changes) imported++; else errors.push(`Line ${i + 1}: duplicate invoice ${no}`);
   }
   if (imported) {
@@ -310,22 +316,9 @@ export function templateDraft(inv, brand, stage, baseUrl, tone = 'neutral') {
   const body = `Hi ${inv.debtor_name},\n\n${open}Invoice ${inv.invoice_no} for ${amt} ${when}. ${ask2}\n\n${tone === 'warm' ? 'Many thanks' : 'Thanks'},\n${brand}\n\n--\nDon't want these reminders? Opt out: ${optout}`;
   return { subject, body };
 }
+// Drafts are rule-based templates only. (The former OpenAI rewriting path was removed: Gemini is the only approved provider.)
 async function draftFor(inv, brand, stage, baseUrl, tone) {
-  const base = templateDraft(inv, brand, stage, baseUrl, tone);
-  const key = process.env.OPENAI_API_KEY; // optional; template is used if unset or on any error
-  if (!key) return base;
-  try {
-    const res = await fetch(process.env.LLM_URL || 'https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: process.env.LLM_MODEL || 'gpt-4o-mini', messages: [
-        { role: 'system', content: 'Rewrite this B2B payment reminder to sound warm and professional. Never threaten; never mention debt collection or legal action. Keep every fact and the opt-out line unchanged. Return only the body.' },
-        { role: 'user', content: base.body }] }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const txt = (await res.json())?.choices?.[0]?.message?.content;
-    if (txt && txt.includes(`/optout/${inv.optout_token}`)) return { subject: base.subject, body: txt };
-  } catch {}
-  return base;
+  return templateDraft(inv, brand, stage, baseUrl, tone);
 }
 
 /** Create a draft for the latest stage that is due for each open invoice. Never sends. */
@@ -418,6 +411,7 @@ export function dispatchApproved(db, userId, today, opts = {}) {
 /** Background sender: retries approved-but-held reminders for every client (fake outbox only).
  * Each client's batch still goes through the health check, pause, opt-out/suppression, stop rules, 5-day cap and debtor business hours. */
 export function dispatchAllHeld(db, now = new Date().toISOString()) {
+  if (process.env.SENDER_DISABLED === '1' || process.env.VERCEL === '1') return { clients: 0, sent: 0, held: 0, healthy: true, disabled: true };
   const ids = db.prepare(`SELECT DISTINCT i.user_id FROM reminders r JOIN invoices i ON i.id=r.invoice_id WHERE r.status='approved'`).all().map((r) => r.user_id);
   const out = { clients: ids.length, sent: 0, held: 0, healthy: true };
   for (const uid of ids) {
@@ -428,7 +422,21 @@ export function dispatchAllHeld(db, now = new Date().toISOString()) {
   return out;
 }
 
+// Undo of "Mark paid": restore the status (and promise date) the invoice had BEFORE it was marked paid, never a blanket 'open'.
+export function undoPaid(db, userId, invoiceId) {
+  const inv = db.prepare('SELECT * FROM invoices WHERE id=? AND user_id=?').get(invoiceId, userId);
+  if (!inv) return false;
+  if (inv.status !== 'paid' || !inv.prev_status) return { ok: false, why: 'Nothing to undo.' };
+  if (inv.prev_status !== 'paid') {
+    const plan = db.prepare('SELECT plan FROM users WHERE id=?').get(userId)?.plan; const cap = PLAN_CAPS[plan] ?? PLAN_CAPS.starter;
+    if (activeInvoiceCount(db, userId) >= cap) return { ok: false, why: `Plan limit: your ${plan} plan allows ${cap} active invoices.` };
+  }
+  db.prepare('UPDATE invoices SET status=prev_status, promised_date=prev_promised_date, paid_date=NULL, prev_status=NULL, prev_promised_date=NULL WHERE id=? AND user_id=?').run(invoiceId, userId);
+  logEvent(db, userId, 'invoice_paid_undone', { invoice_id: invoiceId, restored: inv.prev_status });
+  return { ok: true, status: inv.prev_status };
+}
 export function setInvoiceStatus(db, userId, invoiceId, status, opts = {}) {
+  if (status === 'undo_paid') return undoPaid(db, userId, invoiceId);
   if (!['open', 'paid', 'replied', 'promised'].includes(status)) throw new Error('bad status');
   const inv = db.prepare('SELECT * FROM invoices WHERE id=? AND user_id=?').get(invoiceId, userId);
   if (!inv) return false;
@@ -439,7 +447,7 @@ export function setInvoiceStatus(db, userId, invoiceId, status, opts = {}) {
   }
   const pd = status === 'promised' && plan === 'growth' && opts.promisedDate && !isNaN(Date.parse(opts.promisedDate)) ? iso(opts.promisedDate) : null;
   const today = iso(opts.today || Date.now());
-  db.prepare('UPDATE invoices SET status=?, promised_date=?, paid_date=? WHERE id=? AND user_id=?').run(status, pd, status === 'paid' ? today : null, invoiceId, userId);
+  db.prepare('UPDATE invoices SET status=?, promised_date=?, paid_date=?, prev_status=?, prev_promised_date=? WHERE id=? AND user_id=?').run(status, pd, status === 'paid' ? today : null, status === 'paid' && inv.status !== 'paid' ? inv.status : null, status === 'paid' && inv.status !== 'paid' ? inv.promised_date : null, invoiceId, userId);
   if (status === 'paid') logEvent(db, userId, 'invoice_paid', { invoice_id: invoiceId, days_overdue_at_payment: Math.max(0, daysBetween(inv.due_date, today)), after_chase: !!db.prepare(`SELECT 1 FROM reminders WHERE invoice_id=? AND status='sent'`).get(invoiceId) });
   if (status === 'replied') logEvent(db, userId, 'debtor_replied', { invoice_id: invoiceId });
   if (status === 'promised') logEvent(db, userId, 'promise_to_pay', { invoice_id: invoiceId, promised_date: pd });

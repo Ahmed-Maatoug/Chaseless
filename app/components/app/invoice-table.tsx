@@ -102,7 +102,7 @@ function RowActions({ r, plan, mark }: { r: Row; plan: string; mark: MarkAction 
   });
   return (
     <Popover open={promiseOpen} onOpenChange={setPromiseOpen}>
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <PopoverAnchor asChild>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="size-8" disabled={pending} aria-label={`Actions: ${r.invoice_no}`}>

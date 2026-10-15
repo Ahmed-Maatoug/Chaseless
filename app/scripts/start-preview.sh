@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."
 # GEMINI_API_KEY is inherited from the caller's environment; never write it here.
 DIST=${DIST:-.next-build}
-export FLAG_PRIORITIES=1 FLAG_COPILOT=1 FLAG_VOICE=1 LLM_PROVIDER=gemini LLM_MODEL=gemini-flash-latest PREVIEW_MODE=1 NEXT_PUBLIC_CHECKOUT_ENABLED=false DB_FILE=data/preview.db NODE_ENV=production NEXT_DIST_DIR=$DIST ALLOWED_ORIGINS='*.trycloudflare.com'
+export FLAG_PRIORITIES=1 LLM_PROVIDER=gemini LLM_MODEL=gemini-2.5-flash PREVIEW_MODE=1 NEXT_PUBLIC_CHECKOUT_ENABLED=false DB_FILE=data/preview.db NODE_ENV=production NEXT_DIST_DIR=$DIST ALLOWED_ORIGINS='*.trycloudflare.com'
 # Stop whatever listens on :3000 (next renames itself "next-server", so match the port, not the command line).
 for pid in $(ss -ltnpH 'sport = :3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do kill "$pid"; done
 pkill -f "scripts/sender.mjs"

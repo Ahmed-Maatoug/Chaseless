@@ -15,6 +15,11 @@ export async function localSpeechAvailable(lang = 'en-US'): Promise<boolean> {
   try { return (await C.available({ langs: [lang], processLocally: true })) === 'available'; } catch { return false; }
 }
 
+/** Pure rule for keyboard push-to-talk: start only on the first Space/Enter keydown, never on auto-repeat or while listening. */
+export function shouldStartOnKey(e: { key: string; repeat: boolean }, listening: boolean) {
+  return (e.key === ' ' || e.key === 'Enter') && !e.repeat && !listening;
+}
+
 export function useVoice(onFinal?: (text: string) => void, lang = 'en-US'): VoiceState {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
@@ -23,7 +28,7 @@ export function useVoice(onFinal?: (text: string) => void, lang = 'en-US'): Voic
   const rec = useRef<SR | null>(null);
   useEffect(() => { let on = true; localSpeechAvailable(lang).then((ok) => on && setSupported(ok)); return () => { on = false; }; }, [lang]);
   const start = useCallback(() => {
-    const C = getCtor(); if (!C || !supported) return;
+    const C = getCtor(); if (!C || !supported || rec.current) return; // already listening: ignore repeats
     const r = new C(); r.lang = lang; r.interimResults = true; r.continuous = false; r.processLocally = true;
     r.onresult = (e: any) => {
       let t = ''; let final = false;
@@ -31,11 +36,14 @@ export function useVoice(onFinal?: (text: string) => void, lang = 'en-US'): Voic
       setTranscript(t); if (final && onFinal) onFinal(t);
     };
     r.onerror = (e: any) => setError(e.error || 'speech error');
-    r.onend = () => setListening(false);
+    r.onend = () => { setListening(false); rec.current = null; };
     rec.current = r; setTranscript(''); setError(undefined); setListening(true); r.start();
   }, [supported, lang, onFinal]);
   const stop = useCallback(() => { rec.current?.stop(); }, []);
-  return { supported, listening, start, stop, transcript, error };
+  /** Keyboard push-to-talk handlers: ignore auto-repeat keydown events. */
+  const keyDown = useCallback((e: { key: string; repeat: boolean; preventDefault: () => void }) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (shouldStartOnKey(e, !!rec.current)) start(); }, [start]);
+  const keyUp = useCallback((e: { key: string }) => { if (e.key === ' ' || e.key === 'Enter') stop(); }, [stop]);
+  return { supported, listening, start, stop, transcript, error, keyDown, keyUp };
 }
 
 /** Speech output: OFF by default. Speaks only the name/amount-free summary; details need explicit confirmation. */

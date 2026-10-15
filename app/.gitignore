@@ -7,3 +7,5 @@ install.log
 .next*/
 .next-build*/
 out/
+.vercel
+.env*

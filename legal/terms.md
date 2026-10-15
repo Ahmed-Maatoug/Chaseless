@@ -26,7 +26,7 @@ The Service is designed around the following rules. You agree not to try to bypa
 | Frequency cap | At most one email per debtor email address every 5 days; extra approved reminders are held. |
 | Stop rules | Pending reminders are cancelled when you mark an invoice paid, replied or promised. |
 | Opt-out | Every reminder contains an opt-out link. Once a recipient opts out, no further automated reminders go to that address from your account. |
-| Tone | Templates and any optional AI rewording are instructed to be polite and never to threaten or mention debt collection or legal action. |
+| Tone | Drafts come from polite templates (no AI) and never threaten or mention debt collection or legal action. |
 | Schedule | Reminders are drafted at 3 days before due date and 3, 10, 21 and 35 days after. |
 | Business hours only | Reminders go out only Monday–Friday, 09:00–17:00 in the debtor's time zone (UTC if you don't provide one); approved reminders outside those hours are held until the next window. |
 | Editable drafts | You can edit the subject and body of any draft before approving it. The opt-out link is always kept. |
@@ -81,7 +81,7 @@ We do not guarantee that any invoice will be paid, how quickly you will be paid,
 
 Our Privacy Policy ([PRIVACY POLICY URL]) explains how we handle data we control. For data you upload about your clients, the Data Processing Agreement ([DPA URL]) applies and forms part of these Terms. Our current subprocessors are listed at [SUBPROCESSOR LIST URL].
 
-Our hosting region is [TBD - pending the user's choice of production host]. On the Pilot plan, our staff based in Tunisia review your drafts and can see your invoice and debtor data; this transfer is covered in the DPA.
+Our hosting region is Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD. On the Pilot plan, our staff based in Tunisia review your drafts and can see your invoice and debtor data; this transfer is covered in the DPA.
 
 ## 8. Your data and our IP
 
@@ -89,7 +89,7 @@ You own your data. You give us a limited licence to process it only to provide a
 
 ## 9. Optional third-party features
 
-If optional AI drafting is enabled, draft content is sent to [AI PROVIDER – currently OpenAI in the code, used only if an API key is configured] to be reworded. Planned integrations (e.g. QuickBooks sync) are not yet available and will be subject to that third party's terms.
+If you switch on the optional AI assist in Settings (off by default), your questions and invoice data (no debtor email addresses) are sent to Google (Gemini) to generate answers; see the Privacy Policy and DPA. Planned integrations (e.g. QuickBooks sync) are not yet available and will be subject to that third party's terms.
 
 ## 10. Suspension and termination
 
