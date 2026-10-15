@@ -1,5 +1,4 @@
-> **DRAFT – not legal advice, needs lawyer review.**
-> GDPR Art. 28 / UK GDPR Art. 28 Data Processing Agreement for Chaseless. Prepared from the PROB-01 spec v1.1, `chaseless-copy-pricing.md` and the local MVP code in `app/` as of 15 Oct 2026. Open points for the lawyer are listed in `LAWYER-REVIEW.md`. **Lawyer must confirm the transfer mechanism for Pilot-plan staff access from Tunisia (Clause 9 and Annex III).**
+> GDPR Art. 28 / UK GDPR Art. 28 Data Processing Agreement for Chaseless. Draft as of 16 October 2026 (pending legal review), including the transfer mechanism for Pilot-plan staff access from Tunisia (Clause 9 and Annex III).
 
 # Data Processing Agreement
 
