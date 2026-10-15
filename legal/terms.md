@@ -56,8 +56,8 @@ You must not use the Service to: send threats, harassment, false or misleading s
 | Plan | Price | Includes |
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
-| Starter | $39 per month | Up to 30 active invoices, full reminder sequences, dashboard |
-| Growth | $99 per month | Up to 150 active invoices, promise-to-pay tracking, priority support |
+| Starter | $39 per month | 1 user, up to 50 open invoices, template reminder drafts that you approve, dashboard and cash-in schedule |
+| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, optional AI chat and voice (off by default), forecast and weekly digest |
 
 No success fees or commission on amounts recovered.
 
@@ -71,7 +71,7 @@ No success fees or commission on amounts recovered.
 
 5.6 **Price changes.** We will give at least [X] days' notice of price changes for monthly plans.
 
-5.7 **Plan limits.** Imports that would exceed your plan's active-invoice limit (10 / 30 / 150) are blocked until you mark invoices paid or upgrade.
+5.7 **Plan limits.** Imports that would exceed your plan's open-invoice limit (Pilot 10 / Starter 50; Growth unlimited) are blocked until you mark invoices paid or upgrade.
 
 ## 6. Outcomes
 

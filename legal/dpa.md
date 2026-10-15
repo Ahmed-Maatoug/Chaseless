@@ -123,7 +123,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Categories of data | Debtor name; debtor email address; invoice number; amount; currency; due date; debtor time zone (optional); invoice status (open / paid / replied / promised), promised date, paid date; optional payment-history baseline consisting **only** of due-date / paid-date pairs (no names, emails, amounts or invoice numbers); reminder subject and body; reminder stage, schedule, approval and send timestamps; opt-out records (debtor email + time); once real sending is live, delivery / bounce / complaint status |
 | Special categories | None intended; prohibited |
 | Frequency | Continuous for the subscription term |
-| Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; only if Customer switches on AI assist, sending questions and Customer's invoice data (no debtor email addresses) to Google (Gemini) to generate copilot answers |
+| Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; only if Customer switches on AI assist, sending questions and Customer's invoice data (no debtor email addresses; email addresses and phone numbers in notes are removed before sending) to Google (Gemini) to generate copilot answers |
 | Purpose | Helping Customer chase its own overdue B2B invoices under its own brand |
 | Retention | Subscription term or until account deletion, then Clause 10; backups [BACKUP RETENTION: X days] |
 | Subprocessor transfers | See `subprocessors.md` |
@@ -138,7 +138,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 - Business-hours sending window, auto-pause on high bounce / complaint rates, DB health check before each batch.
 - All queries scoped to the logged-in Customer's account.
 - Sending only after explicit approval plus "still unpaid" tick; 5-day per-recipient cap; stop rules; opt-out link in every email (Clause 5).
-- Drafts are template-only (no AI). AI assist (Gemini) is a per-customer opt-in, off by default, and needs server switches too; no debtor email addresses or internal IDs are sent; CSV data is fenced as untrusted. Browser Content-Security-Policy allows only our own origin.
+- Drafts are template-only (no AI). AI assist (Gemini) is a per-customer opt-in, off by default, and needs server switches too; no debtor email addresses or internal IDs are sent, and email addresses and phone numbers in notes are removed before sending; CSV data is fenced as untrusted. Browser Content-Security-Policy allows only our own origin.
 - Development uses a fake, non-delivering outbox and fake example addresses.
 
 **To be in place before launch [CONFIRM EACH]:**
