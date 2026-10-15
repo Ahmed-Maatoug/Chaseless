@@ -2,12 +2,14 @@
 // DB_DRIVER=postgres is prepared but intentionally NOT connected: no `pg` dependency, no credentials.
 import { openDb } from '../core.mjs';
 import { demoMode, openDemoDb } from '../demo.mjs';
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 export const driver = () => (process.env.DB_DRIVER || 'sqlite').toLowerCase();
 export const pgSchemaPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schema.pg.sql');
 export function pgMigrationSql() { return fs.readFileSync(pgSchemaPath, 'utf8'); }
 export function getDb() {
   if (driver() === 'sqlite') {
+    // next build runs page-data workers in parallel: give each its own throwaway DB so they never lock each other.
+    if (process.env.NEXT_PHASE === 'phase-production-build') return openDb(path.join(os.tmpdir(), `chaseless-build-${process.pid}.db`));
     if (demoMode()) { process.env.OUTBOX_FILE ||= '/tmp/chaseless-outbox.log'; return openDemoDb(); } // app dir is read-only on Vercel
     return openDb();
   }
