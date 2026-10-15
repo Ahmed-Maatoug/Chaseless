@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+build/
+.env*
+*.log
+*.db
+*.sqlite*
+.vercel/
+coverage/
+.preview-secret
+**/.preview-secret

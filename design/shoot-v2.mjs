@@ -1,0 +1,27 @@
+import { chromium } from 'playwright-core';
+const B = process.env.BASE || 'http://localhost:3311', O = '/workspace/startup/design/v2/';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const land = async (vp, f) => { const c = await b.newContext({ viewport: vp, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.screenshot({ path: O + f, fullPage: true }); await c.close(); };
+await land({ width: 1440, height: 900 }, 'landing-desktop.png');
+await land({ width: 390, height: 844 }, 'landing-mobile.png');
+const login = async (theme) => {
+  const c = await b.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
+  await c.addInitScript(t => localStorage.setItem('theme', t), theme);
+  const p = await c.newPage(); await p.goto(B + '/login');
+  await p.fill('input[name=email]', 'demo@example.com'); await p.fill('input[name=password]', 'demo12345');
+  await Promise.all([p.waitForURL(/dashboard/, { timeout: 15000 }), p.click('button:has-text("Log in")')]);
+  await p.waitForTimeout(1500); return { c, p };
+};
+let { c, p } = await login('dark');
+await p.screenshot({ path: O + 'dashboard-dark.png', fullPage: true });
+await p.keyboard.press('Control+k'); await p.waitForTimeout(400); await p.screenshot({ path: O + 'cmdk-open.png' });
+await p.keyboard.press('Escape'); await p.keyboard.press('Control+j'); await p.waitForTimeout(800); await p.screenshot({ path: O + 'copilot-open.png' });
+await p.keyboard.press('Escape');
+await p.getByRole('button', { name: /^Actions: / }).first().click(); await p.waitForTimeout(300); await p.screenshot({ path: O + 'row-actions.png' });
+await p.keyboard.press('Escape');
+await p.getByRole('button', { name: 'Generate due reminder drafts' }).click(); await p.waitForTimeout(1500); await p.screenshot({ path: O + 'toast-drafts.png' });
+await p.goto(B + '/approvals', { waitUntil: 'networkidle' }); await p.screenshot({ path: O + 'approvals.png', fullPage: true });
+await c.close();
+({ c, p } = await login('light'));
+await p.screenshot({ path: O + 'dashboard-light.png', fullPage: true });
+await c.close(); await b.close();

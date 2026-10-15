@@ -1,0 +1,6 @@
+node_modules
+.next
+data
+.env
+install.log
+.next-build

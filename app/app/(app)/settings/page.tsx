@@ -1,0 +1,30 @@
+import { requireUser } from '@/lib/server';
+import Link from 'next/link';
+import { ArrowRight, Upload, History, UserX, Palette, Mail } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { ThemeToggle } from '@/components/theme';
+export const metadata = { title: 'Settings — Chaseless' };
+export default async function Page() {
+  const u: any = await requireUser();
+  const items = [
+    { href: '/import', icon: Upload, t: 'Import invoices', d: 'Upload a CSV of unpaid invoices.' },
+    { href: '/baseline', icon: History, t: 'Days-to-pay baseline', d: 'Historical due/paid dates for before/after comparison.' },
+    { href: '/account', icon: UserX, t: 'Account & data deletion', d: 'Permanently delete your account and all data.' },
+  ];
+  return (<div className="max-w-3xl">
+    <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+    <p className="mt-1 text-sm text-muted-foreground">Workspace and account.</p>
+    <Card className="mt-6 divide-y divide-border">
+      <div className="flex items-center gap-4 p-5"><Mail aria-hidden className="size-4 text-muted-foreground" /><div><p className="text-sm font-medium">{u.brand}</p><p className="text-xs text-muted-foreground">{u.email}</p></div>
+        <span className="ml-auto rounded-full border border-border px-2.5 py-0.5 text-xs capitalize text-muted-foreground">{u.plan} plan</span></div>
+      <div className="flex items-center gap-4 p-5"><Palette aria-hidden className="size-4 text-muted-foreground" /><div><p className="text-sm font-medium">Theme</p><p className="text-xs text-muted-foreground">Dark or light.</p></div><ThemeToggle className="ml-auto border border-border" /></div>
+    </Card>
+    <Card className="mt-4 divide-y divide-border">
+      {items.map(i => { const I = i.icon; return (
+        <Link key={i.href} href={i.href} className="group flex items-center gap-4 p-5 no-underline transition-colors hover:bg-muted/40">
+          <I aria-hidden className="size-4 text-muted-foreground" /><div><p className="text-sm font-medium text-foreground">{i.t}</p><p className="text-xs text-muted-foreground">{i.d}</p></div>
+          <ArrowRight aria-hidden className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" /></Link>); })}
+    </Card>
+    <p className="mt-6 text-xs text-muted-foreground">Sending domain verification, sender name and billing aren’t available in the app yet.</p>
+  </div>);
+}

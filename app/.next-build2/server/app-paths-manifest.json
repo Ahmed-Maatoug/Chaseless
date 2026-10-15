@@ -1,0 +1,21 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/logout/route": "app/logout/route.js",
+  "/page": "app/page.js",
+  "/(legal)/privacy/page": "app/(legal)/privacy/page.js",
+  "/(legal)/terms/page": "app/(legal)/terms/page.js",
+  "/(legal)/subprocessors/page": "app/(legal)/subprocessors/page.js",
+  "/(legal)/dpa/page": "app/(legal)/dpa/page.js",
+  "/(app)/admin/page": "app/(app)/admin/page.js",
+  "/(app)/account/page": "app/(app)/account/page.js",
+  "/(app)/baseline/page": "app/(app)/baseline/page.js",
+  "/(app)/dashboard/page": "app/(app)/dashboard/page.js",
+  "/(app)/approvals/page": "app/(app)/approvals/page.js",
+  "/(app)/import/page": "app/(app)/import/page.js",
+  "/(app)/optout/[token]/page": "app/(app)/optout/[token]/page.js",
+  "/(app)/login/page": "app/(app)/login/page.js",
+  "/(app)/forgot/page": "app/(app)/forgot/page.js",
+  "/(app)/outbox/page": "app/(app)/outbox/page.js",
+  "/(app)/signup/page": "app/(app)/signup/page.js",
+  "/(app)/reset/[token]/page": "app/(app)/reset/[token]/page.js"
+}

@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const B='http://localhost:3217';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args:['--no-sandbox'] });
+const shot = async (vp, url, file, ctx) => { const p = await (ctx||await b.newContext({viewport:vp, reducedMotion:'reduce'})).newPage(); await p.goto(B+url,{waitUntil:'networkidle'}); await p.emulateMedia({reducedMotion:'reduce'}); await p.screenshot({path:file, fullPage:true}); return p; };
+await shot({width:1440,height:900}, '/', 'landing-desktop.png');
+await shot({width:390,height:844}, '/', 'landing-mobile.png');
+await shot({width:1280,height:900}, '/privacy', 'legal-privacy.png');
+const ctx = await b.newContext({viewport:{width:1440,height:900}});
+const p = await ctx.newPage(); await p.goto(B+'/login');
+await p.fill('input[name=email]','demo@example.com'); await p.fill('input[name=password]','demo12345');
+await Promise.all([p.waitForURL(/dashboard/,{timeout:15000}), p.click('button:has-text("Log in")')]);
+console.log('after login', p.url());
+await p.screenshot({path:'app-dashboard.png', fullPage:true});
+await p.goto(B+'/approvals'); await p.screenshot({path:'app-approvals.png', fullPage:true});
+await b.close();

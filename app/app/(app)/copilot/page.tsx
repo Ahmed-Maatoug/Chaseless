@@ -1,0 +1,19 @@
+import { db, requireUser, today } from '@/lib/server';
+import { isEnabled } from '@/lib/flags.mjs';
+import { getTodayCards } from '@/lib/priorities.mjs';
+import { logEvent } from '@/lib/core.mjs';
+import { notFound } from 'next/navigation';
+import { CopilotPanel, TodayCardsLive } from '@/components/copilot/copilot-panel';
+// Minimal page (Engineer). Designer owns visual design.
+export default async function Page() {
+  const u: any = await requireUser();
+  const copilot = isEnabled('copilot', db), pri = isEnabled('priorities', db);
+  if (!copilot && !pri) notFound();
+  if (copilot) logEvent(db, u.id, 'copilot_opened', {});
+  const cards = pri ? getTodayCards(db, u.id, today() as any) : [];
+  return (<div className="legacy">
+    <h1>Copilot</h1>
+    {pri && <section aria-labelledby="today-h"><h2 id="today-h">Here&apos;s who to nudge today</h2><TodayCardsLive initial={cards} /></section>}
+    {copilot && <CopilotPanel voiceEnabled={isEnabled('voice', db)} />}
+  </div>);
+}
