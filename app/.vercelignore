@@ -1,6 +1,6 @@
 .next*
 .next-build*
-data/
+/data/
 *.db
 *.db-*
 *.log
