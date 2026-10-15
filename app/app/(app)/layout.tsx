@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     </div>);
   }
   const ob = (await getOnboarding(u.id)).data;
-  const flags = { copilot: flagOn('copilot'), voice: flagOn('voice'), priorities: flagOn('priorities') };
+  const flags = { copilot: flagOn('copilot'), voice: flagOn('voice'), priorities: flagOn('priorities'), digest: flagOn('digest'), onboarding: flagOn('onboarding') };
   const tc = await getTodayCards(u.id, today());
   return (
     <AppShell user={{ email: u.email, brand: u.brand, plan: u.plan, isAdmin: !!u.is_admin, paused: !!u.paused }} cards={tc.source === 'engine' ? tc.data : null} flags={flags} onboarding={{ done: ob.steps.filter(s => s.done).length, total: ob.steps.length }}>

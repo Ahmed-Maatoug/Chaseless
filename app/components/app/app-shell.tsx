@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from 'next-themes';
-import { LayoutDashboard, FileText, CheckCheck, Send, Settings, Shield, Search, Sparkles, Menu, LogOut, Upload, Moon, X, ArrowRight, CircleAlert, TriangleAlert, Info, CircleCheck, History, Users, Trophy, Newspaper, Rocket } from 'lucide-react';
+import { LayoutDashboard, FileText, CheckCheck, Send, Settings, Shield, Search, Sparkles, Menu, LogOut, Upload, Moon, X, ArrowRight, CircleAlert, TriangleAlert, Info, CircleCheck, History, Users, Trophy, Newspaper, Rocket, HelpCircle } from 'lucide-react';
 import { CopilotChat } from './copilot/chat';
 import { TodayCards } from './today-cards';
 import type { PriorityCard } from '@/lib/contracts';
@@ -28,7 +28,7 @@ const NAV = [
   { href: '/settings', label: 'Settings', icon: Settings, key: 's' },
 ];
 
-export type ShellFlags = { copilot: boolean; voice: boolean; priorities: boolean };
+export type ShellFlags = { copilot: boolean; voice: boolean; priorities: boolean; digest?: boolean; onboarding?: boolean };
 export function AppShell({ cards, user, flags, onboarding, children }: { user: U; cards: PriorityCard[] | null; flags: ShellFlags; onboarding?: { done: number; total: number }; children: React.ReactNode }) {
   const [cmd, setCmd] = useState(false);
   const [copilot, setCopilot] = useState(false);
@@ -67,7 +67,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
           <Link key={n.href} href={n.href} aria-current={active ? 'page' : undefined}
             className={cn('relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm no-underline transition-colors', active ? 'text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground')}>
             {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-md bg-muted" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-            <I aria-hidden className="relative size-4" /><span className="relative">{n.label}</span>
+            <I aria-hidden className="relative size-4" /><span className="relative">{n.label}</span>{n.href === '/digest' && !flags.digest && <span className="relative ml-auto rounded-full border border-border px-1.5 text-[10px] font-medium text-muted-foreground">Coming soon</span>}
           </Link>); })}
       </nav>
       <div className="mt-auto flex flex-col gap-2">
@@ -123,14 +123,15 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
             <CommandList>
               <CommandEmpty>No results.</CommandEmpty>
               <CommandGroup heading="Navigate">
-                {nav.map(n => { const I = n.icon; return <CommandItem key={n.href} value={`Go to ${n.label}`} onSelect={() => run(() => router.push(n.href))}><I aria-hidden />Go to {n.label}<CommandShortcut>G {n.key.toUpperCase()}</CommandShortcut></CommandItem>; })}
+                {nav.filter(n => n.href !== '/digest' || flags.digest).map(n => { const I = n.icon; return <CommandItem key={n.href} value={`Go to ${n.label}`} onSelect={() => run(() => router.push(n.href))}><I aria-hidden />Go to {n.label}<CommandShortcut>G {n.key.toUpperCase()}</CommandShortcut></CommandItem>; })}
               </CommandGroup>
               <CommandGroup heading="Actions">
                 <CommandItem value="Import invoices CSV" onSelect={() => run(() => router.push('/import'))}><Upload aria-hidden />Import invoices (CSV)</CommandItem>
                 <CommandItem value="Review drafts approve reminders" onSelect={() => run(() => router.push('/approvals'))}><CheckCheck aria-hidden />Review &amp; approve drafts</CommandItem>
-                <CommandItem value="Onboarding setup wizard get started" onSelect={() => run(() => router.push('/onboarding'))}><Rocket aria-hidden />Setup wizard</CommandItem>
+                {flags.onboarding && <CommandItem value="Onboarding setup wizard get started" onSelect={() => run(() => router.push('/onboarding'))}><Rocket aria-hidden />Setup wizard</CommandItem>}
                 <CommandItem value="Set baseline days to pay" onSelect={() => run(() => router.push('/baseline'))}><History aria-hidden />Set days-to-pay baseline</CommandItem>
-                <CommandItem value="Open Chase copilot" onSelect={() => run(() => setCopilot(true))}><Sparkles aria-hidden />Open Chase copilot<CommandShortcut>⌘J</CommandShortcut></CommandItem>
+                {flags.copilot && <CommandItem value="Open Chase copilot" onSelect={() => run(() => setCopilot(true))}><Sparkles aria-hidden />Open Chase copilot<CommandShortcut>⌘J</CommandShortcut></CommandItem>}
+                <CommandItem value="Help and FAQ" onSelect={() => run(() => router.push('/help'))}><HelpCircle aria-hidden />Help &amp; FAQ</CommandItem>
                 <CommandItem value="Toggle theme dark light" onSelect={() => run(() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'))}><Moon aria-hidden />Toggle dark / light theme</CommandItem>
                 <CommandItem value="Log out sign out" onSelect={() => run(() => { window.location.href = '/logout'; })}><LogOut aria-hidden />Log out</CommandItem>
               </CommandGroup>

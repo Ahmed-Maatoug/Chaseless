@@ -165,7 +165,7 @@ export default async function Home(props: any) {
                 </div>
               </Reveal>); })}
           </div>
-          <p className="mt-8 text-center text-sm text-zinc-400">{pricingNote}</p>
+          <p className="mt-8 text-center text-sm text-zinc-400">{pricingNote}{!checkout && <> Want to start now? <a href="/contact" className="text-indigo-300 underline underline-offset-4 hover:text-white">Contact us</a> or see <a href="/pricing" className="text-indigo-300 underline underline-offset-4 hover:text-white">full pricing</a>.</>}</p>
         </div>
       </section>
 

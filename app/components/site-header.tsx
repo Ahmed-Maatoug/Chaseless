@@ -24,8 +24,8 @@ export function SiteHeader({ signedIn, tone }: { signedIn?: boolean; tone?: 'dar
         <Link href="/" className="mr-auto rounded-md no-underline"><Logo /></Link>
         <a className={`${link} hidden md:inline-flex`} href="/#product">Product</a>
         <a className={`${link} hidden md:inline-flex`} href="/#how">How it works</a>
-        <a className={`${link} hidden md:inline-flex`} href="/#pricing">Pricing</a>
-        <a className={`${link} hidden md:inline-flex`} href="/#faq">FAQ</a>
+        <a className={`${link} hidden md:inline-flex`} href="/pricing">Pricing</a>
+        <a className={`${link} hidden md:inline-flex`} href="/help">Help</a>
         {tone !== 'dark' && <ThemeToggle className="mx-1" />}
         {signedIn ? <Link className={buttonVariants({ size: 'sm' })} href="/dashboard">Open app</Link> : (<>
           <Link className={link} href="/login">Log in</Link>
@@ -42,7 +42,9 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:px-6">
         <Logo />
         <p className="text-muted-foreground sm:ml-4">Polite payment reminders for B2B invoices. Not a collection agency.</p>
-        <nav aria-label="Legal" className="flex flex-wrap gap-5 sm:ml-auto">
+        <nav aria-label="Footer" className="flex flex-wrap gap-5 sm:ml-auto">
+          <Link className={l} href="/pricing">Pricing</Link><Link className={l} href="/about">About</Link>
+          <Link className={l} href="/help">Help</Link><Link className={l} href="/contact">Contact</Link>
           <Link className={l} href="/privacy">Privacy</Link><Link className={l} href="/terms">Terms</Link>
           <Link className={l} href="/dpa">DPA</Link><Link className={l} href="/subprocessors">Subprocessors</Link>
         </nav>
