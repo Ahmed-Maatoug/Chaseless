@@ -10,3 +10,8 @@ build/
 coverage/
 .preview-secret
 **/.preview-secret
+
+# build output (never commit)
+.next*/
+.next-build*/
+out/

@@ -4,3 +4,6 @@ data
 .env
 install.log
 .next-build
+.next*/
+.next-build*/
+out/

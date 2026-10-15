@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"components/app/forecast-chart.tsx -> ./forecast-inner":{"id":5302,"files":["static/chunks/678.1adada0a17f33b4b.js","static/chunks/302.ac1dc56a1ee855e1.js"]}}';
