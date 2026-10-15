@@ -64,6 +64,7 @@ If we email you about Chaseless as a possible customer, this is how we handle yo
 - **How it's sent:** from our founder's own email account (Gmail, provided by Google), by hand. No tracking pixels and no automated sequences.
 - **Your right to object:** reply "stop" (or anything asking us to stop) at any time. We will send nothing further and **delete your details** from our outreach records. We keep only a hashed (non-readable) copy of your email address on a do-not-contact list, so we don't accidentally email you again. You can also ask us for a copy of what we hold or to correct it.
 - **How long we keep it:** if you don't reply, we delete your details within [X DAYS – suggest 90] of the last email. If you become a customer, Section 3.A applies instead.
+
 ## 4. Why we use personal data and our legal bases (GDPR / UK GDPR)
 
 | Purpose | Data | Legal basis |
