@@ -10,6 +10,8 @@ import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { waitlistDisabled, publicDemoLogin } from '@/lib/preview';
 import { tryDemo } from '@/lib/demo-login';
 import { ProductMockup } from '@/components/marketing/product-mockup';
+// Meta description: /workspace/startup/growth/page-copy.md (N4).
+export const metadata = { description: 'Chaseless is invoice-reminder software for small agencies and consultancies. It drafts polite follow-ups, and you approve every one before it goes out.' };
 import { ArrowRight, Check, ShieldCheck, PenLine, BadgeCheck, LayoutDashboard, ChevronDown, Briefcase, Lightbulb, Wrench, Clock, Ban, MailCheck } from 'lucide-react';
 
 async function joinWaitlist(fd: FormData) {

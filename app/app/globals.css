@@ -98,7 +98,9 @@
   .prose-legal ul { list-style: disc; } .prose-legal ol { list-style: decimal; }
   .prose-legal a { color: var(--link); text-decoration: underline; }
   .prose-legal strong { color: var(--foreground); }
-  .prose-legal table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 16px 0; display: block; overflow-x: auto; }
+  .prose-legal .table-scroll { overflow-x: auto; margin: 16px 0; border-radius: 6px; }
+  .prose-legal .table-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .prose-legal table { border-collapse: collapse; width: 100%; font-size: 14px; }
   .prose-legal td, .prose-legal th { border: 1px solid var(--border); padding: 8px; text-align: left; }
   .prose-legal blockquote { border-left: 3px solid var(--border); padding-left: 14px; }
   .prose-legal code { background: var(--muted); padding: 1px 5px; border-radius: 4px; }

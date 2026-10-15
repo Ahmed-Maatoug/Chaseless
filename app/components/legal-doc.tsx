@@ -16,7 +16,11 @@ async function load(files: string[]) {
 // Markdown comes from our own repo (Ops drafts), but strip raw HTML anyway so no script/iframe can render.
 function render(md: string) {
   const html = marked.parse(md.replace(/<[^>]*>/g, ''), { async: false, gfm: true }) as string;
-  return html.replace(/href="javascript:[^"]*"/gi, 'href="#"');
+  let n = 0;
+  return html.replace(/href="javascript:[^"]*"/gi, 'href="#"')
+    // Wide tables scroll sideways inside a focusable, labelled region so keyboard users can reach them (axe scrollable-region-focusable).
+    .replace(/<table>/g, () => `<div class="table-scroll" role="region" tabindex="0" aria-label="Table ${++n} (scrolls sideways)"><table>`)
+    .replace(/<\/table>/g, '</table></div>');
 }
 
 export async function LegalDoc({ title, files }: { title: string; files: string[] }) {

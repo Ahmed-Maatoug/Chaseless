@@ -17,7 +17,7 @@ async function signup(fd: FormData) {
 }
 export default async function Page(props: any) {
   const searchParams = await props.searchParams;
-  if (isPreview()) return (<><h1>Sign-up is closed in this preview</h1><p>This is a test build with test data only. <a href="/login">Log in</a> with a preview account instead.</p></>);
+  if (isPreview()) return (<><h1>Sign-up is closed in this preview</h1><p>This is a test build with test data only. <a href="/login" className="underline underline-offset-4">Log in</a> with a preview account instead.</p></>);
   return (<><h1>Create account</h1>
     {searchParams.e === 'rate' && <p className="err">Too many sign-ups from here. Please try again later.</p>}
     {searchParams.e === '1' && <p className="err">Valid email and 8+ character password needed.</p>}

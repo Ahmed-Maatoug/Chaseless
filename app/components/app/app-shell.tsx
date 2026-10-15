@@ -69,7 +69,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
           <Link key={n.href} href={n.href} aria-current={active ? 'page' : undefined}
             className={cn('relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm no-underline transition-colors', active ? 'text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground')}>
             {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-md bg-muted" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-            <I aria-hidden className="relative size-4" /><span className="relative">{n.label}</span>{n.href === '/digest' && !flags.digest && <span className="relative ml-auto rounded-full border border-border px-1.5 text-[10px] font-medium text-muted-foreground">Coming soon</span>}
+            <I aria-hidden className="relative size-4" /><span className="relative">{n.label}</span>{n.href === '/digest' && !flags.digest && <span className="relative ml-auto shrink-0 whitespace-nowrap rounded-full border border-border px-1.5 text-[10px] font-medium text-muted-foreground">Soon</span>}
           </Link>); })}
       </nav>
       <div className="mt-auto flex flex-col gap-2">
