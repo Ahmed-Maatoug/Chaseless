@@ -81,7 +81,7 @@ We do not guarantee that any invoice will be paid, how quickly you will be paid,
 
 Our [Privacy Policy](/privacy) explains how we handle data we control. For data you upload about your clients, the Data Processing Agreement ([DPA](/dpa)) applies and forms part of these Terms. Our current subprocessors are listed at [/subprocessors](/subprocessors).
 
-Our hosting region is Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD. On the Pilot plan, our staff based in Tunisia review your drafts and can see your invoice and debtor data; this transfer is covered in the DPA.
+Our hosting region is Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU). On the Pilot plan, our staff based in Tunisia review your drafts and can see your invoice and debtor data; this transfer is covered in the DPA.
 
 ## 8. Your data and our IP
 

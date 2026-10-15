@@ -60,7 +60,7 @@ Chaseless will notify Customer without undue delay, and in any event within 48 h
 
 ## 9. International transfers
 
-9.1 **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD.
+9.1 **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU).
 
 9.2 **Pilot-plan staff in Tunisia.** On the Pilot plan, Chaseless staff based in Tunisia access and read Customer Personal Data (debtor names and email addresses, invoice numbers, amounts, currencies, due dates, and reminder drafts) to review drafts alongside Customer. Tunisia is not covered by an EU adequacy decision under GDPR Art. 45. Accordingly:
 
@@ -156,10 +156,10 @@ Full list: [/subprocessors](/subprocessors). Summary as of 16 October 2026:
 
 | Subprocessor | Purpose | Status | Location / transfer |
 |---|---|---|---|
-| Google (Gemini API) | AI assist (copilot answers) – the only default AI provider | Used only if Customer turns on the "AI assist" switch in Settings (off by default). Tier: free tier, demo only, with fake sample data | TBD. **LAWYER FLAG:** on Gemini's free tier, Google may use prompts to improve its products. No real Customer Personal Data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying. Confirm the location and SCC / UK Addendum position |
-| Vercel | Hosting (demo) | Demo only; production host TBD | Hosting region: Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD |
-| Groq | Optional alternative AI provider | TBD. Behind a flag that is off by default; not approved | TBD |
-| Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See `subprocessors.md` | TBD | TBD |
+| Google (Gemini API) | AI assist (copilot answers) – the only default AI provider | Used only if Customer turns on the "AI assist" switch in Settings (off by default). Tier: free tier, demo only, with fake sample data | not yet confirmed. (pending legal review) on Gemini's free tier, Google may use prompts to improve its products. No real Customer Personal Data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying. Confirm the location and SCC / UK Addendum position |
+| Vercel | Hosting (demo) | Demo only; production host: Vercel, Frankfurt (EU) | Hosting region: Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU) |
+| Groq | Optional alternative AI provider | not yet confirmed. Behind a flag that is off by default; not approved | not yet confirmed |
+| Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See `subprocessors.md` | not yet confirmed | not yet confirmed |
 
 Not subprocessors: OpenAI (removed, not used); esm.run and other CDNs (not used: code is bundled and served from our own origin); on-device WebLLM and on-device speech recognition (no data leaves the browser).
 
