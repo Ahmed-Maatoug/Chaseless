@@ -10,7 +10,7 @@ export default function AboutPage() {
       </Section>
       <Section id="founder" title="Founder">
         <p><strong>Ahmed Maatoug</strong>, founder of Chaseless.</p>
-        {/* TODO(Chief): one-line founder bio from Ahmed. */}
+        <p className="mt-2">Ahmed Maatoug started Chaseless to help small agencies and consultancies get paid on time, with follow-ups designed to protect client relationships.</p>
       </Section>
       <Section id="contact" title="Get in touch">
         <p>See the <Link href="/contact">contact page</Link>.</p>
