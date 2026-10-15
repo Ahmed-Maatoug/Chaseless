@@ -211,3 +211,18 @@ test('cards carry the real invoice number; model never sees internal ids', async
   assert.ok(r.cards[0].invoiceId > 0); // UI still gets ids for actions
   assert.match((await ask(s, 'who should I chase today')).reply, /Big Ltd, INV-1 \(/);
 });
+
+// ---------- PII masking at the provider choke point ----------
+test('llm: emails in notes are masked in the outgoing provider payload', async () => {
+  const saved = { ...process.env };
+  Object.assign(process.env, { LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'test-key' });
+  try {
+    let body; const p = L.makeProvider({ fetchImpl: async (url, init) => { body = init.body; return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }], usage: {} }) }; } });
+    const note = 'Call Jane, she said pay to jane.doe+ap@big-ltd.co.uk or J.Smith@Example.COM, alt bob (at) corp.example';
+    await p.chat([{ role: 'user', content: 'who owes?' }, { role: 'tool', tool_call_id: 't1', content: JSON.stringify([{ invoice_no: 'INV-1', notes: note }]) }], []);
+    assert.doesNotMatch(body, /jane\.doe|J\.Smith|bob \(at\)|@big-ltd|@Example/i);
+    assert.equal((body.match(/\[email removed\]/g) || []).length, 3);
+    assert.match(body, /INV-1/); assert.match(body, /Call Jane/);
+    assert.equal(L.maskEmails('no emails here, 5 @ 10 EUR'), 'no emails here, 5 @ 10 EUR');
+  } finally { for (const k of ['LLM_PROVIDER', 'GEMINI_API_KEY']) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } }
+});

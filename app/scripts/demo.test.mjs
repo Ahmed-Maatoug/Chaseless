@@ -82,12 +82,16 @@ test('rich demo seed: every state, wins + streak, low-health client, one pending
   assert.ok(I.getWins(db, id).length >= 3); assert.ok(I.getStreak(db, id, '2026-10-15').days >= 2);
   assert.equal(I.getClientHealth(db, id, '2026-10-15')[0].band, 'risk');
 }));
-test('notes: emails and phone numbers are stripped before any LLM call; dates/amounts survive', async () => {
-  const CP = await import('../lib/copilot.mjs');
-  const out = CP.forModel({ invoices: [{ invoice_no: 'INV-1', amount: 1200, due_date: '2026-10-01', notes: 'Call Jo on +44 20 7946 0958 or jo.smith@acme.co.uk, paid 2026-10-01?' }] });
-  const n = out.invoices[0].notes;
-  assert.doesNotMatch(n, /@|7946/); assert.match(n, /\[email removed\]/); assert.match(n, /\[phone removed\]/); assert.match(n, /2026-10-01/);
-  assert.equal(out.invoices[0].amount, 1200);
+test('phones masked in the provider payload; amounts, dates and invoice numbers kept', async () => {
+  const L = await import('../lib/llm.mjs');
+  const saved = { ...process.env }; Object.assign(process.env, { LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'test-key' });
+  try {
+    let body; const p = L.makeProvider({ fetchImpl: async (u, init) => { body = init.body; return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }], usage: {} }) }; } });
+    const note = 'Call +44 20 7946 0958 or 0044 (0)20 7946 0959 or (555) 123-4567 or 06 12 34 56 78. Owes 1,200.50 GBP and 12345678.00 EUR on INV-20261001, due 2026-10-01, ref PO-88812345.';
+    await p.chat([{ role: 'tool', tool_call_id: 't', content: JSON.stringify([{ invoice_no: 'INV-20261001', notes: note }]) }], []);
+    assert.doesNotMatch(body, /7946|123-4567|12 34 56/); assert.equal((body.match(/\[phone removed\]/g) || []).length, 4);
+    for (const keep of ['1,200.50', '12345678.00', 'INV-20261001', '2026-10-01', 'PO-88812345']) assert.ok(body.includes(keep), keep);
+  } finally { for (const k of ['LLM_PROVIDER', 'GEMINI_API_KEY']) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; } }
 });
 test('plan gating: Growth features need the Growth plan; demo account is Growth', async () => {
   const P = await import('../lib/plans.mjs');

@@ -22,6 +22,34 @@ function resolve() {
   return { name, key, base: p.base, model: process.env.LLM_MODEL || p.model };
 }
 export function llmConfigured() { try { return !!resolve(); } catch { return false; } }
+// PII masking: the single choke point before ANY provider call (gemini and groq share chat()).
+// Free text (invoice/client notes, CSV fields, the question itself) can contain email addresses; strip them.
+const EMAIL_RE = /[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*(?:@|\s*(?:\[at\]|\(at\))\s*)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}/g;
+export function maskEmails(text) { return typeof text === 'string' ? text.replace(EMAIL_RE, '[email removed]') : text; }
+// Phone numbers: 8+ digits with optional +/00 prefix and separators. ISO dates, plain amounts (incl. 1,200.50) and invoice numbers (letters/hyphen-prefixed) are kept.
+const PHONE_RE = /(?<![\w.\/-])(?:\+|00)?\d[\d\s().-]{6,}\d(?![\w\/-])/g;
+export function maskPhones(text) {
+  if (typeof text !== 'string') return text;
+  return text.replace(PHONE_RE, (m) => {
+    const digits = m.replace(/\D/g, '');
+    if (digits.length < 8) return m;                           // short numbers, amounts
+    if (/^\d{4}-\d{2}-\d{2}$/.test(m.trim())) return m;        // ISO dates
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(m.trim()) || /^\d+\.\d{1,2}$/.test(m.trim())) return m; // amounts
+    if (!/[\s().+-]/.test(m) && !m.startsWith('+') && !m.startsWith('00') && digits.length < 10) return m; // bare ids like 20261001
+    return '[phone removed]';
+  });
+}
+export const maskPii = (t) => maskPhones(maskEmails(t));
+export function maskMessages(messages) {
+  return (messages || []).map((m) => {
+    if (!m || typeof m !== 'object') return m;
+    const out = { ...m };
+    if (typeof out.content === 'string') out.content = maskPii(out.content);
+    else if (Array.isArray(out.content)) out.content = out.content.map((c) => (c && typeof c.text === 'string' ? { ...c, text: maskPii(c.text) } : c));
+    if (Array.isArray(out.tool_calls)) out.tool_calls = out.tool_calls.map((t) => (t?.function && typeof t.function.arguments === 'string' ? { ...t, function: { ...t.function, arguments: maskPii(t.function.arguments) } } : t));
+    return out;
+  });
+}
 export function makeProvider({ fetchImpl = globalThis.fetch } = {}) {
   const cfg = resolve();
   if (!cfg) return null;
@@ -30,7 +58,7 @@ export function makeProvider({ fetchImpl = globalThis.fetch } = {}) {
     async chat(messages, tools) {
       const res = await fetchImpl(`${cfg.base}/chat/completions`, {
         method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.key}` },
-        body: JSON.stringify({ model: cfg.model, messages, tools, tool_choice: 'auto', temperature: 0.2, max_tokens: 400 }),
+        body: JSON.stringify({ model: cfg.model, messages: maskMessages(messages), tools, tool_choice: 'auto', temperature: 0.2, max_tokens: 400 }),
         signal: AbortSignal.timeout(20000),
       });
       if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
