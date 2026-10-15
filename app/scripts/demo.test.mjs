@@ -142,3 +142,9 @@ test('demo AI budget: 3 per session/day, 3 per IP/day, global budget, owner bypa
   const p500 = { name: 'mock', chat: async () => { throw new Error('LLM HTTP 500'); } };
   assert.ok(!(await CP.askCopilot(db, u, 'who owes me the most?', { provider: p500 })).reply.startsWith(Q.RESTING_LINE));
 }));
+test('demo forecast: GBP low end is above 0 (weighted floor for the overdue Larkspur invoice)', () => withEnv({ DEMO_EMAIL: 'demo@example.com', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
+  const db = D.openDemoDb({ file: file(), today: '2026-10-16' }); const id = db.prepare('SELECT id FROM users').get().id;
+  const f = I.getForecast(db, id, '2026-10-16'); const gbp = f.find((p) => p.currency === 'GBP'); const usd = f.find((p) => p.currency === 'USD');
+  assert.ok(gbp && gbp.low > 0 && gbp.low <= gbp.expected, JSON.stringify(gbp));
+  assert.ok(usd.low >= 3400); // the open USD promise (Tidewater, 3,400) always counts in the low end
+}));

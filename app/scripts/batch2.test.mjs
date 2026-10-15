@@ -108,7 +108,7 @@ test('digest review route never shows the batch on failure (source check)', () =
 });
 
 // ---------- forecast ----------
-test('forecast: one range per currency for this month; promises kept = low; history/baseline/default bases', () => {
+test('forecast: one range per currency for this month; low = promises + weighted floor; history/baseline/default bases', () => {
   const { db, u } = fresh(); C.setPlan(db, u, 'growth');
   C.importCsv(db, u, hdr + ['P Ltd,p@p.example,P-1,1000,EUR,2026-09-01', 'H Ltd,h@h.example,H-1,400,EUR,2026-10-01', 'H Ltd,h@h.example,H-0,1,EUR,2026-08-01', 'N Ltd,n@n.example,N-1,300,EUR,2026-10-20', 'G Ltd,g@g.example,G-1,250,GBP,2026-12-01'].join('\n'));
   const id = (n) => db.prepare('SELECT id FROM invoices WHERE invoice_no=?').get(n).id;
@@ -116,7 +116,7 @@ test('forecast: one range per currency for this month; promises kept = low; hist
   C.setInvoiceStatus(db, u, id('H-0'), 'paid', { today: '2026-08-11' }); // H pays 10 days late -> H-1 expected 2026-10-11 < today -> +7 = 10-21
   const f = I.getForecast(db, u, T);
   assert.equal(f.length, 1); const e = f[0];
-  assert.deepEqual(e, { date: '2026-10-31', currency: 'EUR', low: 1000, expected: 1400, high: 1700 }); // N-1: default +21 -> Nov 10, early edge Oct 27 -> in high only
+  assert.deepEqual(e, { date: '2026-10-31', currency: 'EUR', low: 1200, expected: 1400, high: 1700 }); // low = 1000 promised + 0.5 x 400 (debtor history); N-1: default +21 -> Nov 10, early edge Oct 27 -> in high only
   const meta = I.getForecastMeta(db, u, T);
   const src = Object.fromEntries(meta.basis.map((b) => [b.debtor, b.source]));
   assert.equal(src['P Ltd'], 'promise'); assert.equal(src['H Ltd'], 'debtor_history'); assert.equal(src['N Ltd'], 'default');
@@ -126,7 +126,7 @@ test('forecast: client baseline used when the debtor has no history', () => {
   const { db, u } = fresh(); C.importBaseline(db, u, 'due_date,paid_date\n2026-07-01,2026-07-06');
   C.importCsv(db, u, hdr + 'N Ltd,n@n.example,N-1,300,EUR,2026-10-20');
   const b = I.getForecastMeta(db, u, T).basis[0]; assert.equal(b.source, 'client_baseline'); assert.equal(b.expectedDate, '2026-10-25');
-  assert.deepEqual(I.getForecast(db, u, T)[0], { date: '2026-10-31', currency: 'EUR', low: 0, expected: 300, high: 300 });
+  assert.deepEqual(I.getForecast(db, u, T)[0], { date: '2026-10-31', currency: 'EUR', low: 120, expected: 300, high: 300 });
 });
 
 // ---------- health folded into card reasons ----------

@@ -3,6 +3,7 @@ import { iso, addDays, daysBetween, daysToPay } from './core.mjs';
 import crypto from 'node:crypto';
 
 export const FORECAST_LABEL = 'A range, not a promise: based on your clients\' past payment timing and their promises.';
+export const LOW_WEIGHT = { debtor_history: 0.5, client_baseline: 0.4, default: 0.25 };
 export const DEFAULT_LATE_DAYS = 21; // used when there is no debtor history and no baseline
 /** Expected pay date for one open invoice: promise date, else due + debtor's avg days late, else client baseline, else default. */
 export function expectedPayDate(db, clientId, inv, today) {
@@ -17,7 +18,8 @@ export function expectedPayDate(db, clientId, inv, today) {
   return { date: exp, source, spread: source === 'default' ? 14 : 7 };
 }
 /** Contract: getForecast(clientId) -> one range per currency for the rest of THIS month.
- * low = only promises dated this month (if kept); expected = low + invoices whose expected date is this month;
+ * low = promises dated this month (if kept) + a probability-weighted floor for invoices expected this month
+ *   (LOW_WEIGHT by source), so it is not 0 when money is realistically coming; expected = low + invoices whose expected date is this month;
  * high = expected + other open invoices that could land this month (early end of their window). */
 export function getForecast(db, clientId, today = Date.now()) {
   const t = iso(today); const monthEnd = iso(new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)));
@@ -27,7 +29,7 @@ export function getForecast(db, clientId, today = Date.now()) {
     const e = expectedPayDate(db, clientId, i, t); const c = (by[i.currency] ||= { low: 0, expected: 0, high: 0 });
     const early = addDays(e.date, -e.spread);
     if (e.source === 'promise' && e.date <= monthEnd) { c.low += i.amount; c.expected += i.amount; c.high += i.amount; }
-    else if (e.date <= monthEnd) { c.expected += i.amount; c.high += i.amount; }
+    else if (e.date <= monthEnd) { c.low += i.amount * (LOW_WEIGHT[e.source] ?? 0.25); c.expected += i.amount; c.high += i.amount; }
     else if (early <= monthEnd) c.high += i.amount;
   }
   return Object.entries(by).filter(([, v]) => v.high > 0).map(([currency, v]) => ({ date: monthEnd, currency, low: Math.round(v.low), expected: Math.round(v.expected), high: Math.round(v.high) }));
