@@ -57,7 +57,7 @@ You must not use the Service to: send threats, harassment, false or misleading s
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
 | Starter | $39 per month | 1 user, up to 50 open invoices, template reminder drafts that you approve, dashboard and cash-in schedule |
-| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, optional AI chat and voice (off by default), and forecast and weekly digest (coming soon) |
+| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, optional AI chat and voice (off by default), forecast and weekly digest |
 
 No success fees or commission on amounts recovered.
 
