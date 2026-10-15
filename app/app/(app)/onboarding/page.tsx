@@ -62,6 +62,6 @@ export default async function Page(props: any) {
         {s.id === 'baseline' && <p><Link className={buttonVariants({ size: 'sm', variant: 'outline', className: 'mt-1' })} href="/baseline">Add past due and paid dates</Link> <span className="ml-2">to compare days-to-pay later.</span></p>}
         </div>
       </li>); })}</ol>
-    <p className="mt-6 text-center">{B('dismiss', 'Hide the guide', 'ghost')}</p>
+    <div className="mt-6 text-center">{B('dismiss', 'Hide the guide', 'ghost')}</div>
   </div>);
 }

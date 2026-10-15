@@ -54,6 +54,17 @@ Chaseless is business-to-business software. It helps small service businesses dr
 
 We do not intend to collect special-category data (GDPR Art. 9) or data about children. Customers must not upload it, and must not upload consumer (non-business) debts.
 
+### C. Business outreach contacts
+
+If we email you about Chaseless as a possible customer, this is how we handle your details.
+
+- **What we hold:** your name, job title, business name, business email address or contact-form page, the public web page where we found it, and a record of the messages we sent and any reply.
+- **Where it comes from:** your company's own public website or another public business source. We do not buy lists.
+- **Why and legal basis:** to offer our service to businesses that may need it, under legitimate interests (GDPR / UK GDPR Art. 6(1)(f)). We send a small number of personal, manually sent emails: at most one first email and two follow-ups. Each email says where we found your address and how to object. US emails include our postal address. [LAWYER TO CONFIRM: legitimate-interests assessment; PECR position for UK corporate subscribers; CAN-SPAM for US recipients]
+- **How it's sent:** from our founder's own email account (Gmail, provided by Google), by hand. No tracking pixels and no automated sequences.
+- **Your right to object:** reply "stop" (or anything asking us to stop) at any time. We will send nothing further and **delete your details right away** from our outreach records. We keep only a hashed (non-readable) copy of your email address on a do-not-contact list, so we don't accidentally email you again. You can also ask us for a copy of what we hold or to correct it.
+- **How long we keep it:** if you don't reply, we delete your details no later than 6 months after our last email. If you become a customer, Section 3.A applies instead.
+
 ## 4. Why we use personal data and our legal bases (GDPR / UK GDPR)
 
 | Purpose | Data | Legal basis |
