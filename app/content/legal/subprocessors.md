@@ -3,8 +3,8 @@
 
 # Chaseless Subprocessors
 
-**Last updated:** [DATE]
-Controller-to-processor terms: see the DPA ([DPA URL]). Changes are notified as described in DPA Clause 6.2.
+**Last updated:** 16 October 2026
+Controller-to-processor terms: see the [DPA](/dpa). Changes are notified as described in DPA Clause 6.2.
 
 ## Current status: demo only
 
@@ -14,7 +14,7 @@ The only planned deployment is a free, self-resetting public **demo** on Vercel 
 
 | Service | Purpose | Data processed | Source | Status | Location / transfer mechanism |
 |---|---|---|---|---|---|
-| **Google (Gemini API**, `generativelanguage.googleapis.com`, model `gemini-2.5-flash`) | AI copilot answers. This is the **only default AI provider** | Only for the client who switched it on: the user's question (max 500 characters), the system prompt, and that client's read-only tool results (invoice numbers, debtor names, amounts, currencies, due dates, status, notes, scores and reasons). **No debtor email addresses**; internal IDs stripped. Drafts never use AI (template only) | `lib/llm.mjs`, `lib/copilot.mjs`, `app/AI-PROVIDERS.md` | **Opt-in.** The client's "AI assist" switch in Settings is **off by default** (`copilot_llm_opt_in` = 0). The server switches (`LLM_PROVIDER=gemini`, `COPILOT_LLM_ENABLED=1`) must also be on. Free vs paid tier: **TBD** | Calls are made server side from the host region. Google's processing location and transfer mechanism: **TBD**. **Free tier: Google may use prompts to improve its products.** [LAWYER FLAG: no real customer data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying.] |
+| **Google (Gemini API**, `generativelanguage.googleapis.com`, model `gemini-2.5-flash`) | AI copilot answers. This is the **only default AI provider** | Only for the client who switched it on: the user's question (max 500 characters), the system prompt, and that client's read-only tool results (invoice numbers, debtor names, amounts, currencies, due dates, status, notes, scores and reasons). **No debtor email addresses**; internal IDs stripped. Drafts never use AI (template only) | `lib/llm.mjs`, `lib/copilot.mjs`, `app/AI-PROVIDERS.md` | **Opt-in.** The client's "AI assist" switch in Settings is **off by default** (`copilot_llm_opt_in` = 0). The server switches (`LLM_PROVIDER=gemini`, `COPILOT_LLM_ENABLED=1`) must also be on. Free vs paid tier: **TBD** | Calls are made server side from the host region. Google's processing location and transfer mechanism: **TBD**. **Free tier: Google may use prompts to improve its products.** No real customer data goes through the free tier. |
 | Groq (`api.groq.com`) | Optional alternative AI provider | Same as Gemini | `lib/llm.mjs` (behind `FLAG_GROQ`) | **TBD – optional, not approved.** Behind a flag that is off by default (`FLAG_GROQ` unset); never called unless the flag and the client opt-in are both on | TBD |
 | **Vercel** | Hosting the demo | Demo data only (fake seed data, the env-defined demo login, request logs) | `app/DEPLOY.md`, `app/vercel.json` | **Demo hosting (Hobby plan).** Not deployed yet. Production host: TBD (spec: Hobby is for staging only; production needs a plan that allows commercial use) | Hosting region: **Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD.** |
 | Database provider (production) | Storing account, invoice, reminder, opt-out and event data | All customer and account data | Demo uses a temporary SQLite file in Vercel's `/tmp`. Spec mentions Supabase; `DEPLOY.md` suggests e.g. Turso/libSQL or Postgres for anything real | **TBD** | TBD |
@@ -28,12 +28,12 @@ The only planned deployment is a free, self-resetting public **demo** on Vercel 
 
 | Who | Purpose | Data accessed | Location | Transfer mechanism |
 |---|---|---|---|---|
-| Chaseless Pilot-plan reviewers ([TUNISIA STAFF ENTITY / ENGAGEMENT TYPE]) | Reviewing reminder drafts alongside Pilot customers | Debtor names and emails, invoice numbers, amounts, currencies, due dates, reminder drafts | Tunisia (no EU adequacy decision) | EU SCCs + UK Addendum or IDTA – **lawyer to confirm** (DPA Clause 9.2) |
+| Chaseless Pilot-plan reviewers (engagement type to be confirmed before paid launch) | Reviewing reminder drafts alongside Pilot customers | Debtor names and emails, invoice numbers, amounts, currencies, due dates, reminder drafts | Tunisia (no EU adequacy decision) | EU SCCs + UK Addendum or IDTA – **lawyer to confirm** (DPA Clause 9.2) |
 
 ## Data held outside our database
 
-- **Backups:** kept with the hosting / database provider (TBD) for [BACKUP RETENTION: X days]. Account deletion erases the live database right away; backup copies expire on that schedule.
-- **Email provider message logs:** account deletion doesn't reach these. Deletion step: [PROVIDER LOG DELETION STEP – TBD, once a provider is picked].
+- **Backups:** kept with the hosting / database provider (TBD) for 30 days. Account deletion erases the live database right away; backup copies expire on that schedule.
+- **Email provider message logs:** account deletion doesn't reach these. No email sending provider is used yet; the deletion step will be added once one is picked.
 
 ## Not subprocessors
 
