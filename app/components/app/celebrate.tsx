@@ -9,10 +9,10 @@ export function CelebrateButton({ label = 'Celebrate', message }: { label?: stri
     if (reduce || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { toast.success(message); return; }
     const r = e.currentTarget.getBoundingClientRect();
     const { create } = (await import('canvas-confetti')).default as any;
-    // Our own decorative canvas: aria-hidden, inside <main>, removed after the burst (no axe 'region' note while firing).
+    // Our own decorative canvas: aria-hidden, inside #overlay-root, removed after the burst (no axe 'region' note while firing).
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';
-    (document.getElementById('main') ?? document.body).appendChild(canvas);
+    (document.getElementById('overlay-root') ?? document.body).appendChild(canvas);
     const confetti = create(canvas, { resize: true, useWorker: false });
     confetti({ particleCount: 90, spread: 70, startVelocity: 38, ticks: 160, scalar: 0.9, disableForReducedMotion: true,
       origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }, colors: ['#818cf8', '#a855f7', '#22d3ee', '#34d399', '#fbbf24'] })?.then?.(() => canvas.remove()) ?? setTimeout(() => canvas.remove(), 4000);

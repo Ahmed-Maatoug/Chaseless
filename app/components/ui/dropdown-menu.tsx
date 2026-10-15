@@ -2,7 +2,8 @@
 import * as React from 'react';
 import * as M from '@radix-ui/react-dropdown-menu';
 import { cn } from '@/lib/utils';
-export const DropdownMenu = M.Root;
+/** Non-modal by default: a menu button shouldn't aria-hide the rest of the page (axe aria-hidden-focus). Focus still moves into the menu and returns to the trigger. */
+export function DropdownMenu({ modal = false, ...p }: React.ComponentProps<typeof M.Root>) { return <M.Root modal={modal} {...p} />; }
 export const DropdownMenuTrigger = M.Trigger;
 export const DropdownMenuGroup = M.Group;
 export function DropdownMenuContent({ className, sideOffset = 6, ...p }: React.ComponentProps<typeof M.Content>) {
@@ -18,5 +19,5 @@ export function DropdownMenuSeparator({ className, ...p }: React.ComponentProps<
   return <M.Separator className={cn('-mx-1 my-1 h-px bg-border', className)} {...p} />;
 }
 
-/** Portal inside <main> so open menus sit within a landmark (axe 'region'). */
-function portalRoot() { if (typeof document === 'undefined' || document.querySelector('[role=dialog][data-state=open]')) return undefined; return document.getElementById('main') ?? undefined; }
+/** Portal into the #overlay-root landmark so open menus sit within a landmark (axe 'region'). */
+function portalRoot() { if (typeof document === 'undefined' || document.querySelector('[role=dialog][data-state=open]')) return undefined; return document.getElementById('overlay-root') ?? undefined; }
