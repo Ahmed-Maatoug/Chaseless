@@ -13,6 +13,7 @@ export function openDb(file) {
   const f = file || process.env.DB_FILE || path.join(process.cwd(), 'data', 'app.db');
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const db = new Database(f);
+  db.pragma('busy_timeout = 5000'); // parallel build workers / instances share the file
   db.pragma('journal_mode = WAL');
   db.exec(`
   CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, brand TEXT NOT NULL DEFAULT 'Your business', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
