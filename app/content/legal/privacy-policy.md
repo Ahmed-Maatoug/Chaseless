@@ -1,5 +1,5 @@
 > **DRAFT – not legal advice, needs lawyer review.**
-> Prepared from the PROB-01 spec v1.1, `chaseless-copy-pricing.md` (source for copy and pricing), `chaseless-analytics.md` and the local MVP code in `app/` as of 15 Oct 2026. Open points for the lawyer are listed in `LAWYER-REVIEW.md`. Do not publish until a qualified lawyer has reviewed it for the EU, UK and US (California).
+> Prepared from the PROB-01 spec v1.1, `chaseless-copy-pricing.md` (source for copy and pricing), `chaseless-analytics.md` and the local MVP code in `app/` as of 15 Oct 2026. Open points for the lawyer are listed in `LAWYER-REVIEW.md`. (pending legal review)
 
 # Chaseless Privacy Policy
 
@@ -111,7 +111,7 @@ The copilot suggests who to chase, explains each reminder and answers questions.
 
 ## 7. International transfers
 
-**Hosting:** the demo is hosted on Vercel. **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production host and region: TBD. AI assist, when switched on, sends data to Google (Gemini); its processing location and transfer mechanism are set by Google's terms for the Gemini API. On the demo only, AI assist is switched on for fake sample data and a "Sample data, AI on" banner is shown; real accounts are off by default.
+**Hosting:** the demo is hosted on Vercel. **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU). AI assist, when switched on, sends data to Google (Gemini); its processing location and transfer mechanism are set by Google's terms for the Gemini API. On the demo only, AI assist is switched on for fake sample data and a "Sample data, AI on" banner is shown; real accounts are off by default.
 
 **Staff access from Tunisia.** During the Pilot plan, our staff based in Tunisia access and read customer account data and the invoice and debtor data customers upload (debtor names and email addresses, invoice numbers, amounts, currencies, due dates and reminder drafts) in order to review drafts alongside the customer. Tunisia does not have an adequacy decision from the European Commission. For these transfers we rely on the EU Standard Contractual Clauses (Commission Implementing Decision (EU) 2021/914) and, for UK data, the UK International Data Transfer Agreement (IDTA) or the UK Addendum to the EU SCCs, together with a transfer risk assessment and supplementary measures (access controls, no local copies, encryption in transit).
 
