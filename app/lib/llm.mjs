@@ -27,7 +27,7 @@ export function llmConfigured() { try { return !!resolve(); } catch { return fal
 const EMAIL_RE = /[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*(?:@|\s*(?:\[at\]|\(at\))\s*)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}/g;
 export function maskEmails(text) { return typeof text === 'string' ? text.replace(EMAIL_RE, '[email removed]') : text; }
 // Phone numbers: 8+ digits with optional +/00 prefix and separators. ISO dates, plain amounts (incl. 1,200.50) and invoice numbers (letters/hyphen-prefixed) are kept.
-const PHONE_RE = /(?<![\w.\/-])(?:\+|00)?\d[\d\s().-]{6,}\d(?![\w\/-])/g;
+const PHONE_RE = /(?<![\w.\/(+-])(?:\+|00)?\s?\(?\d[\d\s().-]{6,}\d(?![\w\/-])/g; // consumes a leading '(' / '+' / country code
 export function maskPhones(text) {
   if (typeof text !== 'string') return text;
   return text.replace(PHONE_RE, (m) => {
@@ -35,7 +35,7 @@ export function maskPhones(text) {
     if (digits.length < 8) return m;                           // short numbers, amounts
     if (/^\d{4}-\d{2}-\d{2}$/.test(m.trim())) return m;        // ISO dates
     if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(m.trim()) || /^\d+\.\d{1,2}$/.test(m.trim())) return m; // amounts
-    if (!/[\s().+-]/.test(m) && !m.startsWith('+') && !m.startsWith('00') && digits.length < 10) return m; // bare ids like 20261001
+    if (!/[\s().+-]/.test(m) && !m.startsWith('00') && digits.length < 10) return m; // bare ids like 20261001
     return '[phone removed]';
   });
 }

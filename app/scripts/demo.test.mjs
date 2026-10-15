@@ -112,6 +112,12 @@ test('shared demo account is read-only-safe: no reset, no delete, never admin; d
   assert.ok(!C.sessionUser(db, C.createSession(db, other)).demo_session);
   assert.ok(C.requestPasswordReset(db, 'real@client.example', 'http://x'));
 }));
+test('phone masking consumes the leading ( and +country code (N6)', async () => {
+  const L = await import('../lib/llm.mjs');
+  for (const [inp, out] of [['call (555) 123-4567 today', 'call [phone removed] today'], ['+44 20 7946 0958', '[phone removed]'], ['tel +1 (212) 555-0100.', 'tel [phone removed].'], ['(415) 555-0132', '[phone removed]']])
+    assert.equal(L.maskPhones(inp), out);
+  for (const keep of ['1,200.50 GBP', 'due 2026-10-01', 'INV-20261001', '(net 30)', 'amount 12345678.00']) assert.equal(L.maskPhones(keep), keep);
+});
 test('demo AI budget: 3 per session/day, 3 per IP/day, global budget, owner bypass, 4th call falls back politely', async () => withEnvAsync({ SESSION_SECRET: 'z'.repeat(32), OWNER_COPILOT_TOKEN: 'owner-test-token-123' }, async () => {
   const Q = await import('../lib/aiquota.mjs'); const CP = await import('../lib/copilot.mjs'); Q._resetForTests();
   const now = Date.parse('2026-10-16T09:00:00Z'); let cookie;
