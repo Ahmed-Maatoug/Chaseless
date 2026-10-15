@@ -1,5 +1,4 @@
-> **DRAFT – not legal advice, needs lawyer review.**
-> Prepared from the PROB-01 spec v1.1, `chaseless-copy-pricing.md` (source for copy and pricing) and the local MVP code in `app/` as of 15 Oct 2026. Open points for the lawyer are listed in `LAWYER-REVIEW.md`. Prices are "assumptions to test" per the spec; confirm before publishing.
+> Draft as of 16 October 2026 (pending legal review).
 
 # Chaseless Terms of Service
 
