@@ -12,7 +12,9 @@
     "test:pg": "node --test --test-concurrency=1 scripts/pg.test.mjs",
     "build:safe": "bash scripts/build-safe.sh",
     "sender": "node scripts/sender.mjs",
-    "test:copilot": "node --test scripts/copilot.test.mjs"
+    "test:copilot": "node --test scripts/copilot.test.mjs",
+    "test:crawl": "node scripts/crawl.mjs",
+    "sync-legal": "node scripts/sync-legal.mjs"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "0.2.86",

@@ -97,7 +97,15 @@ function RowActions({ r, plan, mark }: { r: Row; plan: string; mark: MarkAction 
     try {
       const res = await mark(fd);
       if (res && typeof res === 'object' && res.ok === false) toast.error(res.why || 'Could not update invoice');
-      else toast.success(`${r.invoice_no} ${label}`, { description: status === 'open' ? 'Reminders can resume for this invoice.' : 'Reminders for this invoice have stopped.' });
+      else toast.success(`${r.invoice_no} ${label}`, {
+        description: status === 'open' ? 'Reminders can resume for this invoice.' : 'Reminders for this invoice have stopped.', duration: 8000,
+        // Undo = revertInvoiceStatus: restores the previous status, promise date and the drafts this change skipped.
+        action: { label: 'Undo', onClick: () => start(async () => {
+          const u = new FormData(); u.set('id', String(r.id)); u.set('status', 'revert');
+          const r2: any = await mark(u);
+          if (r2 && typeof r2 === 'object' && r2.ok === false) toast.error(r2.why || 'Could not undo'); else toast(`${r.invoice_no} change undone`);
+        }) },
+      });
     } catch { toast.error('Something went wrong. Try again.'); }
   });
   return (

@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 async function isAdmin() {
   const u: any = await requireUser();
   const admins = (process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  return !!(u.is_admin || admins.includes(u.email));
+  return !u.demo_session && !!(u.is_admin || admins.includes(u.email));
 }
 async function act(fd: FormData) {
   'use server';

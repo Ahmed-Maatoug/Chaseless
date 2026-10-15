@@ -12,8 +12,8 @@ Chaseless is for business-to-business invoices only. Reminders are written as yo
 | Plan | Price | What you get |
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
-| Starter | $39/month | Up to 30 active invoices, full reminder sequences, dashboard |
-| Growth | $99/month | Up to 150 active invoices, promise-to-pay tracking, priority support |
+| Starter | $39/month | Up to 50 open invoices, 1 user, full reminder sequences, dashboard |
+| Growth | $99/month | Unlimited invoices, promise-to-pay tracking, client health, daily chase list, cash-flow forecast, weekly digest, AI chat and voice (opt-in), priority support |
 
 Cancel anytime. Prices exclude VAT/sales tax where applicable. *(Checkout coming soon. Join the waitlist on the home page in the meantime.)*
 
@@ -43,7 +43,7 @@ Acme Ltd,ap@acme.example,INV-100,1200,GBP,2026-09-30
 - `due_date`: YYYY-MM-DD
 - Optional `debtor_tz` column: your client's time zone (e.g. `Europe/London`, `America/New_York`). If left out, UTC is used.
 - This import is for **unpaid** invoices only. A file with a `paid_date` column is rejected; past payments go in the optional baseline (step 4b).
-- Imports that would exceed your plan's limit (10 / 30 / 150 active invoices) are blocked as a whole.
+- Imports that would exceed your plan's limit (Pilot 10, Starter 50 open invoices; Growth unlimited) are blocked as a whole.
 - Invalid rows and duplicate invoice numbers are skipped and listed so you can fix them.
 - Only import **business** clients' invoices that are genuinely owed and unpaid. Don't include sensitive personal data.
 

@@ -8,7 +8,7 @@ const login = async (theme) => {
   const c = await b.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
   await c.addInitScript(t => localStorage.setItem('theme', t), theme);
   const p = await c.newPage(); await p.goto(B + '/login');
-  await p.fill('input[name=email]', 'demo@example.com'); await p.fill('input[name=password]', 'demo12345');
+  await p.fill('input[name=email]', 'demo@example.com'); await p.fill('input[name=password]', process.env.DEMO_PASSWORD);
   await Promise.all([p.waitForURL(/dashboard/, { timeout: 15000 }), p.click('button:has-text("Log in")')]);
   await p.waitForTimeout(1500); return { c, p };
 };

@@ -87,5 +87,14 @@ try {
   ok(html.includes('Get paid without the awkward follow-ups.') && html.includes('$49') && html.includes('Checkout coming soon'), 'HTTP: landing page live, pricing shown, checkout flag off');
 } catch { console.log('SKIP HTTP smoke test (server on :3000 not reachable)'); }
 
+// Link + button crawler (zero 404/500/no-op). Runs when CRAWL_URL is set (needs Chrome + demo login via CRAWL_SECRET_FILE or DEMO_EMAIL/DEMO_PASSWORD).
+if (process.env.CRAWL_URL) {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [new URL('./crawl.mjs', import.meta.url).pathname, process.env.CRAWL_URL, ...(process.env.CRAWL_BUTTONS === '1' ? ['--buttons'] : [])], { encoding: 'utf8', timeout: 15 * 60e3 });
+  let res = null; try { res = JSON.parse(r.stdout); } catch {}
+  ok(r.status === 0 && res && res.pagesIn > 10, `CRAWL ${process.env.CRAWL_URL}: ${res ? `${res.pagesOut} public + ${res.pagesIn} signed-in pages, ${res.issues.length} issues` : 'crawler failed'}`);
+  if (res?.issues?.length) console.log(JSON.stringify(res.issues, null, 1));
+} else console.log('SKIP crawler (set CRAWL_URL to run it)');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

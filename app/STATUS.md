@@ -27,7 +27,7 @@ Password reset (hashed single-use 1h token, fake outbox); health-check alerts (a
 - The app itself still runs on SQLite; Postgres is tested at schema/RLS level only (core logic is synchronous better-sqlite3; a pg adapter for the app code isn't written).
 - Events not wired: pricing_view, checkout_*, domain_verified, client_cancelled; bounces/complaints simulated only.
 - Alert notification = fake-outbox email only. No /account link in Designer's header yet (Designer to add). `app/not-found.tsx` added (fixed a Next 15.5 build invariant); Designer may restyle.
-- No CSRF tokens beyond Next server-action origin checks. Demo account password stays demo12345 in preview (test data only).
+- No CSRF tokens beyond Next server-action origin checks. Demo passwords: none in the repo. Hosted demo uses DEMO_PASSWORD env (rotated 15 Oct 2026) plus the one-click 'Try the demo'; local seeds use random passwords in data/seed-credentials.txt.
 
 ## Preview server (20:43 Tunis)
 - :3000 now serves the PRODUCTION build (`.next-build2`) via `scripts/start-preview.sh`: PREVIEW_MODE=1, checkout off, fake outbox, sign-up closed, DB `data/preview.db`, NODE_ENV=production (Secure cookie). Dev server stopped. Background sender (`scripts/sender.mjs`, every 15 min, fake outbox) runs alongside; logs in preview.log / sender.log.

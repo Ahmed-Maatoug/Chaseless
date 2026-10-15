@@ -203,9 +203,17 @@ export async function askCopilot(db, clientId, message, opts = {}) {
 
 /** Strips internal ids before tool output reaches the model, so it can only cite invoice numbers. */
 const INTERNAL = new Set(['invoiceId', 'id', 'invoice_id', 'draft_id', 'reminder_id']);
-export function forModel(v) {
-  if (Array.isArray(v)) return v.map(forModel);
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !INTERNAL.has(k)).map(([k, x]) => [k, forModel(x)]));
+/** Removes email addresses and phone numbers from free text before it can reach an LLM. */
+export function redactContacts(t) {
+  return String(t)
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email removed]')
+    .replace(/(?:\+|00)?\d[\d\s().-]{6,}\d/g, (m) => (/^\d{4}-\d{2}-\d{2}$/.test(m.trim()) || m.replace(/\D/g, '').length < 7 ? m : '[phone removed]'));
+}
+const FREE_TEXT = new Set(['notes', 'note', 'body', 'subject', 'message']);
+export function forModel(v, key = '') {
+  if (Array.isArray(v)) return v.map((x) => forModel(x, key));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !INTERNAL.has(k)).map(([k, x]) => [k, forModel(x, k)]));
+  if (typeof v === 'string' && FREE_TEXT.has(key)) return redactContacts(v);
   return v;
 }
 async function askLlm(db, clientId, text, provider, today, now, mode) {

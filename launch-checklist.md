@@ -15,8 +15,8 @@
 ## 0a. Free preview (for demand-test prospects)
 - [ ] Engineer: run the preview with `PREVIEW_MODE=1` (preview banner on every page, public sign-up closed), `NEXT_PUBLIC_CHECKOUT_ENABLED=false` (checkout off) and the **fake outbox** only (nothing is delivered).
 - [ ] **[USER-ONLY or engineer]** Before the preview goes live, remove or re-password the seeded accounts listed in `app/STATUS.md` and `app/scripts/seed.mjs`:
-  - `admin@example.com` (admin; password `admin12345` when seeded outside preview mode. With `PREVIEW_MODE=1`, the seed requires a random `ADMIN_PASSWORD` of 16+ characters. Re-seed or reset it if the database was first seeded outside preview mode)
-  - `demo@example.com` / `demo12345` (STATUS.md: "Demo account password stays demo12345 in preview")
+  - `admin@example.com` (admin; random password in data/seed-credentials.txt when seeded outside preview mode. With `PREVIEW_MODE=1`, the seed requires a random `ADMIN_PASSWORD` of 16+ characters. Re-seed or reset it if the database was first seeded outside preview mode)
+  - `demo@example.com`: password only in DEMO_PASSWORD env / .preview-secret (never in files)
 - [ ] **[USER-ONLY]** Approve exposing the preview through a temporary Cloudflare link (a free, temporary tunnel URL), and decide how long it stays up ([PREVIEW END DATE]). Only fake / `.example` test data goes in the preview.
 - [ ] **[USER-ONLY]** Take the tunnel down after the demand test.
 

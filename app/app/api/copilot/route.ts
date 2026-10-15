@@ -1,3 +1,4 @@
+import { planAllows } from '@/lib/plans.mjs';
 import { NextResponse } from 'next/server';
 import { db, currentUser, limited, sameOrigin, today } from '@/lib/server';
 import { askCopilot, localToolRun } from '@/lib/copilot.mjs';
@@ -10,6 +11,7 @@ export async function POST(req: Request) {
   if (!(await sameOrigin())) return NextResponse.json({ error: 'cross-origin request refused' }, { status: 403 });
   const u: any = await currentUser();
   if (!u) return NextResponse.json({ error: 'sign in required' }, { status: 401 });
+  if (!planAllows(u, 'copilot')) return NextResponse.json({ error: 'This is a Growth plan feature.' }, { status: 403 });
   if (await limited('copilot', `u:${u.id}`)) return NextResponse.json({ error: 'Too many questions. Please wait a minute.' }, { status: 429 });
   let body: any = {}; try { body = await req.json(); } catch {}
   const message = typeof body.message === 'string' ? body.message.slice(0, 500) : '';

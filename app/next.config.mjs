@@ -16,11 +16,13 @@ export default (phase) => {
   }
   return {
     serverExternalPackages: ['better-sqlite3'],
+    poweredByHeader: false,
+    outputFileTracingIncludes: { '/**': ['./content/legal/*.md', './seed/*.csv'] },
     distDir: process.env.NEXT_DIST_DIR || '.next',
     experimental: { serverActions: { allowedOrigins: allowed } },
     async headers() {
       if (phase === PHASE_DEVELOPMENT_SERVER) return []; // dev needs eval for HMR
-      return [{ source: '/:path*', headers: [{ key: 'Content-Security-Policy', value: CSP }, { key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] }];
+      return [{ source: '/:path*', headers: [{ key: 'Content-Security-Policy', value: CSP }, { key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)' }] }];
     },
   };
 };

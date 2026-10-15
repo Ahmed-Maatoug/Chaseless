@@ -107,9 +107,11 @@ export function resolveAlert(db, id) { db.prepare('UPDATE alerts SET resolved_at
 
 /** Password reset: single-use token, 1h expiry, stored hashed. Email goes to the fake outbox only. */
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
+/** The shared demo account (DEMO_EMAIL on a demo deploy) is read-only-safe: no password reset/change, no deletion, never admin. */
+export const isProtectedDemoUser = (u) => !!u && (process.env.DEMO_RESET === '1' || process.env.VERCEL === '1') && !!process.env.DEMO_EMAIL && String(u.email).toLowerCase() === String(process.env.DEMO_EMAIL).trim().toLowerCase();
 export function requestPasswordReset(db, email, baseUrl, now = Date.now()) {
   const u = db.prepare('SELECT * FROM users WHERE email=?').get(String(email).toLowerCase().trim());
-  if (!u) return null; // caller shows the same message either way
+  if (!u || isProtectedDemoUser(u)) return null; // caller shows the same message either way
   const token = crypto.randomBytes(24).toString('hex');
   db.prepare('INSERT INTO password_resets(token_hash,user_id,expires_at) VALUES(?,?,?)').run(sha(token), u.id, new Date(now + 3600e3).toISOString());
   fakeSystemEmail(db, u.email, 'Reset your Chaseless password', `Reset link (valid 1 hour, single use): ${baseUrl || 'http://localhost:3000'}/reset/${token}\nIf you didn't ask for this, ignore this email.`);
@@ -119,6 +121,7 @@ export function resetPassword(db, token, newPw, now = Date.now()) {
   if (!newPw || newPw.length < 8) return { ok: false, why: 'Password must be 8+ characters.' };
   const r = db.prepare('SELECT * FROM password_resets WHERE token_hash=?').get(sha(String(token)));
   if (!r || r.used_at || new Date(r.expires_at).getTime() < now) return { ok: false, why: 'This reset link is invalid or expired.' };
+  if (isProtectedDemoUser(db.prepare('SELECT email FROM users WHERE id=?').get(r.user_id))) return { ok: false, why: 'The shared demo account cannot change its password.' };
   db.prepare('UPDATE users SET pw_hash=? WHERE id=?').run(hashPw(newPw), r.user_id);
   db.prepare('UPDATE password_resets SET used_at=? WHERE token_hash=?').run(new Date(now).toISOString(), r.token_hash);
   db.prepare('DELETE FROM sessions WHERE user_id=?').run(r.user_id);
@@ -129,18 +132,20 @@ export const SESSION_TTL_DAYS = 7;
 /** Returns the user for a session token, or null if missing/expired (expired sessions are deleted). */
 // Stateless signed sessions (SESSION_SECRET set, used by the Vercel demo where every function has its own /tmp DB).
 const sigOf = (body) => crypto.createHmac('sha256', process.env.SESSION_SECRET).update(body).digest('base64url');
-function signedSession(db, userId, now = Date.now()) {
+function signedSession(db, userId, now = Date.now(), demo = false) {
   const u = db.prepare('SELECT email FROM users WHERE id=?').get(userId);
-  const body = `s1.${Buffer.from(u.email).toString('base64url')}.${now}`;
+  const body = `s1.${Buffer.from(u.email).toString('base64url')}.${now}${demo ? '.d' : ''}`;
   return `${body}.${sigOf(body)}`;
 }
 function verifySigned(db, token, now) {
   const i = token.lastIndexOf('.'); const body = token.slice(0, i); const sig = token.slice(i + 1);
   const want = sigOf(body);
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
-  const [, em, iat] = body.split('.');
+  const [, em, iat, d] = body.split('.');
   if (!(now - Number(iat) < SESSION_TTL_DAYS * 86400e3)) return null;
-  return db.prepare('SELECT * FROM users WHERE email=?').get(Buffer.from(em, 'base64url').toString()) || null;
+  const u = db.prepare('SELECT * FROM users WHERE email=?').get(Buffer.from(em, 'base64url').toString());
+  if (!u) return null;
+  return d === 'd' || isProtectedDemoUser(u) ? { ...u, is_admin: 0, demo_session: 1 } : u;
 }
 export function sessionUser(db, token, now = Date.now()) {
   if (!token) return null;
@@ -153,6 +158,7 @@ export function sessionUser(db, token, now = Date.now()) {
 }
 /** Deletes all of a client's data (GDPR erasure) and logs an anonymous account_deleted event. */
 export function deleteAccount(db, userId) {
+  if (isProtectedDemoUser(db.prepare('SELECT email FROM users WHERE id=?').get(userId))) return { ok: false, why: 'The shared demo account cannot be deleted.' };
   const u = db.prepare('SELECT plan FROM users WHERE id=?').get(userId);
   if (!u) return false;
   db.transaction(() => {
@@ -168,12 +174,12 @@ export function deleteAccount(db, userId) {
   return true;
 }
 
-export const PLAN_CAPS = { pilot: 10, starter: 30, growth: 150 };
+export const PLAN_CAPS = { pilot: 10, starter: 50, growth: Infinity }; // approved split: 10 / 50 / unlimited
 export function activeInvoiceCount(db, userId) {
   return db.prepare(`SELECT COUNT(*) c FROM invoices WHERE user_id=? AND is_baseline=0 AND status IN ('open','replied','promised')`).get(userId).c;
 }
 
-export const EVENT_TYPES = ['landing_view','invoice_paid_undone','pricing_view','waitlist_signup','checkout_started','checkout_paid','onboarding_started','domain_verified','invoices_imported','first_batch_approved','reminder_drafted','reminder_edited','reminder_approved','reminder_sent','email_bounced','spam_complaint','opt_out','debtor_replied','promise_to_pay','invoice_paid','client_cancelled','account_deleted','copilot_opened','copilot_query','llm_tokens','card_shown','card_action','why_viewed','debtor_pref','draft_firmer','onboarding_step','sandbox_loaded','sandbox_cleared','digest_viewed','draft_proposed','draft_confirmed','copilot_llm_opt_in'];
+export const EVENT_TYPES = ['landing_view','invoice_paid_undone','contact_submitted','pricing_view','waitlist_signup','checkout_started','checkout_paid','onboarding_started','domain_verified','invoices_imported','first_batch_approved','reminder_drafted','reminder_edited','reminder_approved','reminder_sent','email_bounced','spam_complaint','opt_out','debtor_replied','promise_to_pay','invoice_paid','client_cancelled','account_deleted','copilot_opened','copilot_query','llm_tokens','card_shown','card_action','why_viewed','debtor_pref','draft_firmer','onboarding_step','sandbox_loaded','sandbox_cleared','digest_viewed','draft_proposed','draft_confirmed','copilot_llm_opt_in'];
 /** First-party event log. No cookies or client IDs for anonymous visitors; client_id only for signed-in clients. */
 export function logEvent(db, clientId, type, props = {}, utmSource = null) {
   if (!EVENT_TYPES.includes(type)) throw new Error(`unknown event ${type}`);
@@ -267,8 +273,8 @@ export function createUser(db, email, pw, brand) {
   const r = db.prepare('INSERT INTO users(email,pw_hash,brand) VALUES(?,?,?)').run(email.toLowerCase().trim(), hashPw(pw), brand || 'Your business');
   return Number(r.lastInsertRowid);
 }
-export function createSession(db, userId) {
-  if (process.env.SESSION_SECRET) return signedSession(db, userId);
+export function createSession(db, userId, opts = {}) {
+  if (process.env.SESSION_SECRET) return signedSession(db, userId, Date.now(), !!opts.demo);
   const t = crypto.randomBytes(24).toString('hex');
   db.prepare('INSERT INTO sessions(token,user_id) VALUES(?,?)').run(t, userId);
   return t;

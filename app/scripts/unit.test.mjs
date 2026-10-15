@@ -144,11 +144,15 @@ test('labels read marked replied / marked promised', () => {
   assert.equal(C.stageLabel({ status: 'promised' }, T), 'marked promised');
 });
 const many = (n, pre = 'X') => Array.from({ length: n }, (_, i) => `D${i},d${i}@d.example,${pre}${i},10,EUR,2026-10-01,UTC`);
-for (const [plan, cap] of [['pilot', 10], ['starter', 30], ['growth', 150]]) test(`plan cap ${plan}=${cap}: at cap ok, over cap blocked with message`, () => {
+for (const [plan, cap] of [['pilot', 10], ['starter', 50]]) test(`plan cap ${plan}=${cap}: at cap ok, over cap blocked with message`, () => {
   const { db, u } = fresh(); C.setPlan(db, u, plan);
   assert.equal(C.importCsv(db, u, csv(many(cap))).imported, cap);
   const r = C.importCsv(db, u, csv(many(1, 'Y')));
   assert.equal(r.imported, 0); assert.equal(r.capBlocked, true); assert.match(r.errors[0], new RegExp(`${plan} plan allows ${cap} active`));
+});
+test('plan cap growth: unlimited (500 imports fine)', () => {
+  const { db, u } = fresh(); C.setPlan(db, u, 'growth');
+  assert.equal(C.importCsv(db, u, csv(many(500))).imported, 500);
 });
 test('plan cap: whole file blocked, baseline and paid invoices do not count', () => {
   const { db, u } = fresh(); C.setPlan(db, u, 'pilot');
@@ -238,14 +242,14 @@ test('editable drafts: subject and body edits saved, event logged, unchanged edi
   assert.equal(db.prepare("SELECT COUNT(*) c FROM events WHERE type='reminder_edited'").get().c, 1);
   const other = C.createUser(db, 'x@example.com', 'password123', 'X'); assert.equal(C.editDraft(db, other, r.id, 'hack', 'hack'), false);
 });
-test('preview seed: refuses default admin password, uses ADMIN_PASSWORD', async () => {
+test('preview seed: refuses a weak admin password, uses ADMIN_PASSWORD', async () => {
   const { execFileSync } = await import('node:child_process');
   const env = { ...process.env, PREVIEW_MODE: '1', DB_FILE: path.join(dir, 'seed.db') };
-  assert.throws(() => execFileSync('node', ['scripts/seed.mjs'], { env: { ...env, ADMIN_PASSWORD: 'admin12345' }, stdio: 'pipe' }));
+  assert.throws(() => execFileSync('node', ['scripts/seed.mjs'], { env: { ...env, ADMIN_PASSWORD: 'too-short-pw' }, stdio: 'pipe' }));
   const pw = 'f'.repeat(8) + Math.random().toString(36).slice(2, 12) + 'xyz';
   execFileSync('node', ['scripts/seed.mjs'], { env: { ...env, ADMIN_PASSWORD: pw }, stdio: 'pipe' });
   const db = C.openDb(env.DB_FILE); const h = db.prepare("SELECT pw_hash FROM users WHERE email='admin@example.com'").get().pw_hash;
-  assert.ok(C.checkPw(pw, h)); assert.ok(!C.checkPw('admin12345', h));
+  assert.ok(C.checkPw(pw, h)); assert.ok(!C.checkPw('too-short-pw', h));
 });
 test('plan cap also applies when reopening a paid invoice', () => {
   const { db, u } = fresh(); C.setPlan(db, u, 'pilot');

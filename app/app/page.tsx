@@ -7,7 +7,8 @@ import { hero, problem, steps, why, plans, pricingNote, faq, footerCta, checkout
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Reveal } from '@/components/reveal';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
-import { waitlistDisabled } from '@/lib/preview';
+import { waitlistDisabled, publicDemoLogin } from '@/lib/preview';
+import { tryDemo } from '@/lib/demo-login';
 import { ProductMockup } from '@/components/marketing/product-mockup';
 import { ArrowRight, Check, ShieldCheck, PenLine, BadgeCheck, LayoutDashboard, ChevronDown, Briefcase, Lightbulb, Wrench, Clock, Ban, MailCheck } from 'lucide-react';
 
@@ -59,7 +60,8 @@ export default async function Home(props: any) {
           <h1 id="hero-title" className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-5xl font-semibold tracking-[-0.04em] text-balance text-transparent sm:text-7xl sm:leading-[1.02]">{hero.h1}</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-zinc-300">{hero.sub}</p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a className={buttonVariants({ size: 'lg', variant: 'white' })} href="#pricing">{hero.ctaPrimary}<ArrowRight aria-hidden /></a>
+            <a className={buttonVariants({ size: 'lg', variant: 'white' })} href="/contact?plan=pilot">{hero.ctaPrimary}<ArrowRight aria-hidden /></a>
+            {publicDemoLogin() && <form action={tryDemo}><button className={buttonVariants({ size: 'lg', variant: 'ghost', className: 'text-zinc-200 hover:bg-white/10 hover:text-white' })}>Try the demo</button></form>}
             <a className={buttonVariants({ size: 'lg', variant: 'ghost', className: 'text-zinc-200 hover:bg-white/10 hover:text-white' })} href="#how">{hero.ctaSecondary}</a>
           </div>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-300">
@@ -192,7 +194,7 @@ export default async function Home(props: any) {
           <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-indigo-600/30 blur-[90px]" />
           <div className="relative">
             <h2 id="waitlist-title" className="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">{footerCta}</h2>
-            <p className="mx-auto mt-4 max-w-lg text-zinc-300">Join the waitlist and we’ll let you know when checkout opens.</p>
+            <p className="mx-auto mt-4 max-w-lg text-zinc-300">{waitlistDisabled() ? <>Online checkout isn’t open yet. <a href="/contact" className="text-white underline underline-offset-4">Contact us</a> to start a pilot.</> : 'Join the waitlist and we’ll let you know when checkout opens.'}</p>
             {waitlistDisabled() ? <p role="note" className="mx-auto mt-8 max-w-xl rounded-md border border-white/15 bg-white/5 p-3 text-sm text-zinc-200">The waitlist is closed on this demo. Log in with the demo account to try Chaseless.</p> : <>
             <form action={joinWaitlist} className="mx-auto mt-8 flex max-w-xl flex-col gap-2.5 sm:flex-row">
               <input type="hidden" name="utm_source" value={utm || ''} />
@@ -206,7 +208,7 @@ export default async function Home(props: any) {
             </form>
             <p id="wl-notice" className="mx-auto mt-3 max-w-xl text-xs text-zinc-300">We&apos;ll only use your email to tell you about Chaseless. Unsubscribe anytime. See our <Link href="/privacy" className="text-white underline underline-offset-2">privacy policy (draft)</Link>.</p>
             </>}
-            <p className="mt-6 text-sm"><a href="/signup" className="text-zinc-300 underline underline-offset-4 hover:text-white">Or create an account and try it with your own CSV →</a></p>
+            <p className="mt-6 text-sm"><a href="/contact" className="text-zinc-300 underline underline-offset-4 hover:text-white">Or talk to us about trying it with your own CSV →</a></p>
           </div>
         </Reveal>
       </section>

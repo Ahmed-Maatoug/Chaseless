@@ -17,7 +17,8 @@ export default async function Page(props: any) {
   const { debtor: raw } = await props.params; const debtor = decodeURIComponent(raw);
   const u: any = await requireUser(); const t = today();
   const { row, invoices } = await getClient(u.id, debtor, t);
-  if (!row) notFound();
+  // A client whose invoices were removed (e.g. sandbox data cleared): explain instead of a 404.
+  if (!row) return (<div className="max-w-3xl"><h1 className="text-2xl font-semibold tracking-tight">{debtor}</h1><p className="mt-2 text-sm text-muted-foreground">There are no invoices for this client any more. <a href="/clients">Back to all clients</a>.</p></div>);
   const tl = await getDebtorTimeline(u.id, debtor);
   const rows = buildMetrics(invoices, t).rows;
   return (<>

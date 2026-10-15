@@ -7,7 +7,7 @@ await shot({width:390,height:844}, '/', 'landing-mobile.png');
 await shot({width:1280,height:900}, '/privacy', 'legal-privacy.png');
 const ctx = await b.newContext({viewport:{width:1440,height:900}});
 const p = await ctx.newPage(); await p.goto(B+'/login');
-await p.fill('input[name=email]','demo@example.com'); await p.fill('input[name=password]','demo12345');
+await p.fill('input[name=email]','demo@example.com'); await p.fill('input[name=password]',process.env.DEMO_PASSWORD);
 await Promise.all([p.waitForURL(/dashboard/,{timeout:15000}), p.click('button:has-text("Log in")')]);
 console.log('after login', p.url());
 await p.screenshot({path:'app-dashboard.png', fullPage:true});

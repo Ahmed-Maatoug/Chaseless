@@ -4,7 +4,7 @@ Next.js 15.5.28 + React 19.1.1 (pinned exactly) + Tailwind v4 + shadcn/ui setup,
 
 ## Commands
     npm install
-    npm run seed        # demo@example.com / demo12345 (Growth plan), admin@example.com / admin12345 (admin)
+    npm run seed        # demo@example.com (Growth) + admin@example.com; random passwords go to data/seed-credentials.txt (chmod 600, gitignored), or set SEED_DEMO_PASSWORD / ADMIN_PASSWORD
     npm run dev         # http://localhost:3000
     npm test            # node:test unit tests (lib rules) + scripts/e2e.mjs
     npm run build       # outputs to .next-build (dev keeps .next) — safe while dev runs
@@ -33,7 +33,7 @@ Next.js 15.5.28 + React 19.1.1 (pinned exactly) + Tailwind v4 + shadcn/ui setup,
 - `FORCE_DB_DOWN=1` simulates a failed health check (batch held).
 
 ## Preview mode
-`PREVIEW_MODE=1` shows the preview banner on every page, closes public sign-up, and makes `npm run seed` require `ADMIN_PASSWORD` (random, 16+ chars; `admin12345` refused). No tunnel/public exposure is set up.
+`PREVIEW_MODE=1` shows the preview banner on every page, closes public sign-up, and makes `npm run seed` require `ADMIN_PASSWORD` (random, 16+ chars). No tunnel/public exposure is set up.
 
 ## Security basics
 Sessions expire after 7 days (server-checked) and are revoked on password reset; cookie is HttpOnly, SameSite=Lax, Secure in production or behind https. In-memory rate limits: login 10/15 min, reset 5/h, sign-up 5/h (per IP and per email). `/account` deletes the client and all their rows (invoices, drafts, outbox, events, baseline, opt-outs, sessions, reset tokens) and logs an anonymous `account_deleted` event. LLM prompts are never stored.

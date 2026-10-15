@@ -1,3 +1,4 @@
+import { planAllows } from '@/lib/plans.mjs';
 import { NextResponse } from 'next/server';
 import { db, currentUser, limited, sameOrigin, today } from '@/lib/server';
 import { getTodayCards, setDebtorPref } from '@/lib/priorities.mjs';
@@ -8,6 +9,7 @@ async function guard() {
   if (!isEnabled('priorities', db)) return { res: NextResponse.json({ error: 'priorities disabled' }, { status: 404 }) };
   const u: any = await currentUser();
   if (!u) return { res: NextResponse.json({ error: 'sign in required' }, { status: 401 }) };
+  if (!planAllows(u, 'priorities')) return { res: NextResponse.json({ error: 'This is a Growth plan feature.' }, { status: 403 }) };
   return { u };
 }
 // GET -> PriorityCard[]

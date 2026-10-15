@@ -82,3 +82,28 @@ test('rich demo seed: every state, wins + streak, low-health client, one pending
   assert.ok(I.getWins(db, id).length >= 3); assert.ok(I.getStreak(db, id, '2026-10-15').days >= 2);
   assert.equal(I.getClientHealth(db, id, '2026-10-15')[0].band, 'risk');
 }));
+test('notes: emails and phone numbers are stripped before any LLM call; dates/amounts survive', async () => {
+  const CP = await import('../lib/copilot.mjs');
+  const out = CP.forModel({ invoices: [{ invoice_no: 'INV-1', amount: 1200, due_date: '2026-10-01', notes: 'Call Jo on +44 20 7946 0958 or jo.smith@acme.co.uk, paid 2026-10-01?' }] });
+  const n = out.invoices[0].notes;
+  assert.doesNotMatch(n, /@|7946/); assert.match(n, /\[email removed\]/); assert.match(n, /\[phone removed\]/); assert.match(n, /2026-10-01/);
+  assert.equal(out.invoices[0].amount, 1200);
+});
+test('plan gating: Growth features need the Growth plan; demo account is Growth', async () => {
+  const P = await import('../lib/plans.mjs');
+  for (const f of ['priorities', 'health', 'forecast', 'digest', 'copilot', 'voice']) { assert.equal(P.planAllows({ plan: 'starter' }, f), false, f); assert.equal(P.planAllows({ plan: 'growth' }, f), true); }
+  assert.equal(P.planAllows({ plan: 'pilot' }, 'onboarding'), true);
+  assert.deepEqual([C.PLAN_CAPS.pilot, C.PLAN_CAPS.starter, C.PLAN_CAPS.growth], [10, 50, Infinity]);
+  withEnv({ DEMO_EMAIL: 'demo@example.com', DEMO_PASSWORD: 'long-demo-password-1' }, () => assert.equal(D.openDemoDb({ file: file() }).prepare('SELECT plan FROM users').get().plan, 'growth'));
+});
+test('shared demo account is read-only-safe: no reset, no delete, never admin; demo session marked', () => withEnv({ SESSION_SECRET: 'y'.repeat(32), DEMO_RESET: '1', DEMO_EMAIL: 'demo@example.com', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
+  const db = D.openDemoDb({ file: file() }); const id = db.prepare('SELECT id FROM users').get().id;
+  db.prepare('UPDATE users SET is_admin=1 WHERE id=?').run(id);
+  assert.equal(C.requestPasswordReset(db, 'demo@example.com', 'http://x'), null);
+  assert.equal(C.deleteAccount(db, id).ok, false); assert.ok(db.prepare('SELECT 1 FROM users WHERE id=?').get(id));
+  const s = C.sessionUser(db, C.createSession(db, id, { demo: true }));
+  assert.equal(s.demo_session, 1); assert.equal(s.is_admin, 0);
+  const other = C.createUser(db, 'real@client.example', 'another-password-1');
+  assert.ok(!C.sessionUser(db, C.createSession(db, other)).demo_session);
+  assert.ok(C.requestPasswordReset(db, 'real@client.example', 'http://x'));
+}));

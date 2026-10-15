@@ -3,11 +3,12 @@ import path from 'node:path';
 import Link from 'next/link';
 import { marked } from 'marked';
 
-const LEGAL_DIR = process.env.LEGAL_DIR || path.resolve(process.cwd(), '..', 'legal');
+// content/legal ships with the app (scripts/sync-legal.mjs); ../legal is the source in the monorepo.
+const LEGAL_DIRS = [process.env.LEGAL_DIR, path.resolve(process.cwd(), 'content', 'legal'), path.resolve(process.cwd(), '..', 'legal')].filter(Boolean) as string[];
 
 async function load(files: string[]) {
-  for (const f of files) {
-    try { return await fs.readFile(path.join(LEGAL_DIR, f), 'utf8'); } catch {}
+  for (const dir of LEGAL_DIRS) for (const f of files) {
+    try { return await fs.readFile(path.join(dir, f), 'utf8'); } catch {}
   }
   return null;
 }

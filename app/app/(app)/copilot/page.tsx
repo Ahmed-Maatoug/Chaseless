@@ -1,3 +1,4 @@
+import { planAllows } from '@/lib/plans.mjs';
 import { db, requireUser, today } from '@/lib/server';
 import { isEnabled } from '@/lib/flags.mjs';
 import { getTodayCards } from '@/lib/priorities.mjs';
@@ -7,8 +8,8 @@ import { CopilotPanel, TodayCardsLive } from '@/components/copilot/copilot-panel
 // Minimal page (Engineer). Designer owns visual design.
 export default async function Page() {
   const u: any = await requireUser();
-  const copilot = isEnabled('copilot', db), pri = isEnabled('priorities', db);
-  if (!copilot && !pri) notFound();
+  const copilot = isEnabled('copilot', db) && planAllows(u, 'copilot'), pri = isEnabled('priorities', db) && planAllows(u, 'priorities');
+  if (!copilot && !pri) return (<div className="legacy"><h1>Copilot</h1><p>The daily chase list and AI chat are part of the Growth plan. <a href="/pricing">See plans</a>.</p></div>);
   if (copilot) logEvent(db, u.id, 'copilot_opened', {});
   const cards = pri ? getTodayCards(db, u.id, today() as any) : [];
   return (<div className="legacy">
