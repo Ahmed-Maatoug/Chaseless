@@ -439,21 +439,33 @@ export function dispatchAllHeld(db, now = new Date().toISOString()) {
   return out;
 }
 
-// Undo of "Mark paid": restore the status (and promise date) the invoice had BEFORE it was marked paid, never a blanket 'open'.
-export function undoPaid(db, userId, invoiceId) {
+// Undo of the last status change (e.g. "Mark paid"): restores the PREVIOUS status, promised_date and the reminder
+// drafts that change skipped (with their own previous status), never a blanket 'open'.
+export function revertInvoiceStatus(db, userId, invoiceId) {
   const inv = db.prepare('SELECT * FROM invoices WHERE id=? AND user_id=?').get(invoiceId, userId);
   if (!inv) return false;
-  if (inv.status !== 'paid' || !inv.prev_status) return { ok: false, why: 'Nothing to undo.' };
-  if (inv.prev_status !== 'paid') {
+  if (!inv.prev_status || inv.prev_status === inv.status) return { ok: false, why: 'Nothing to undo.' };
+  const active = (st) => ['open', 'replied', 'promised'].includes(st);
+  if (active(inv.prev_status) && !active(inv.status)) {
     const plan = db.prepare('SELECT plan FROM users WHERE id=?').get(userId)?.plan; const cap = PLAN_CAPS[plan] ?? PLAN_CAPS.starter;
     if (activeInvoiceCount(db, userId) >= cap) return { ok: false, why: `Plan limit: your ${plan} plan allows ${cap} active invoices.` };
   }
-  db.prepare('UPDATE invoices SET status=prev_status, promised_date=prev_promised_date, paid_date=NULL, prev_status=NULL, prev_promised_date=NULL WHERE id=? AND user_id=?').run(invoiceId, userId);
-  logEvent(db, userId, 'invoice_paid_undone', { invoice_id: invoiceId, restored: inv.prev_status });
+  db.transaction(() => {
+    db.prepare('UPDATE invoices SET status=prev_status, promised_date=prev_promised_date, paid_date=CASE WHEN prev_status=\'paid\' THEN paid_date ELSE NULL END, prev_status=NULL, prev_promised_date=NULL WHERE id=? AND user_id=?').run(invoiceId, userId);
+    const tag = `stopped: ${inv.status}; was `;
+    for (const r of db.prepare(`SELECT id, note FROM reminders WHERE invoice_id=? AND status='skipped' AND note LIKE ?`).all(invoiceId, tag + '%'))
+      db.prepare('UPDATE reminders SET status=?, note=NULL WHERE id=?').run(r.note.slice(tag.length) === 'approved' ? 'approved' : 'draft', r.id);
+  })();
+  logEvent(db, userId, 'invoice_paid_undone', { invoice_id: invoiceId, from: inv.status, restored: inv.prev_status });
   return { ok: true, status: inv.prev_status };
 }
+export const undoPaid = (db, userId, invoiceId) => {
+  const inv = db.prepare('SELECT status FROM invoices WHERE id=? AND user_id=?').get(invoiceId, userId);
+  return inv && inv.status !== 'paid' ? { ok: false, why: 'Nothing to undo.' } : revertInvoiceStatus(db, userId, invoiceId);
+};
 export function setInvoiceStatus(db, userId, invoiceId, status, opts = {}) {
   if (status === 'undo_paid') return undoPaid(db, userId, invoiceId);
+  if (status === 'revert') return revertInvoiceStatus(db, userId, invoiceId);
   if (!['open', 'paid', 'replied', 'promised'].includes(status)) throw new Error('bad status');
   const inv = db.prepare('SELECT * FROM invoices WHERE id=? AND user_id=?').get(invoiceId, userId);
   if (!inv) return false;
@@ -464,11 +476,11 @@ export function setInvoiceStatus(db, userId, invoiceId, status, opts = {}) {
   }
   const pd = status === 'promised' && plan === 'growth' && opts.promisedDate && !isNaN(Date.parse(opts.promisedDate)) ? iso(opts.promisedDate) : null;
   const today = iso(opts.today || Date.now());
-  db.prepare('UPDATE invoices SET status=?, promised_date=?, paid_date=?, prev_status=?, prev_promised_date=? WHERE id=? AND user_id=?').run(status, pd, status === 'paid' ? today : null, status === 'paid' && inv.status !== 'paid' ? inv.status : null, status === 'paid' && inv.status !== 'paid' ? inv.promised_date : null, invoiceId, userId);
+  db.prepare('UPDATE invoices SET status=?, promised_date=?, paid_date=?, prev_status=?, prev_promised_date=? WHERE id=? AND user_id=?').run(status, pd, status === 'paid' ? today : null, inv.status !== status ? inv.status : inv.prev_status, inv.status !== status ? inv.promised_date : inv.prev_promised_date, invoiceId, userId);
   if (status === 'paid') logEvent(db, userId, 'invoice_paid', { invoice_id: invoiceId, days_overdue_at_payment: Math.max(0, daysBetween(inv.due_date, today)), after_chase: !!db.prepare(`SELECT 1 FROM reminders WHERE invoice_id=? AND status='sent'`).get(invoiceId) });
   if (status === 'replied') logEvent(db, userId, 'debtor_replied', { invoice_id: invoiceId });
   if (status === 'promised') logEvent(db, userId, 'promise_to_pay', { invoice_id: invoiceId, promised_date: pd });
-  if (status !== 'open') db.prepare(`UPDATE reminders SET status='skipped', note=? WHERE invoice_id=? AND status IN ('draft','approved')`).run(`stopped: ${status}`, invoiceId);
+  if (status !== 'open') db.prepare(`UPDATE reminders SET note=? || status, status='skipped' WHERE invoice_id=? AND status IN ('draft','approved')`).run(`stopped: ${status}; was `, invoiceId);
 }
 export function optOut(db, token) {
   const inv = db.prepare('SELECT * FROM invoices WHERE optout_token=?').get(token);

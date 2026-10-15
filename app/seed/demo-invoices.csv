@@ -1,8 +1,10 @@
-debtor_name,debtor_email,invoice_no,amount,currency,days_from_today
-Acme Ltd,ap@acme.example,INV-1001,1200,GBP,2
-Blue Fox LLC,billing@bluefox.example,INV-1002,850,USD,-4
-Contoso GmbH,rechnung@contoso.example,INV-1003,2300,EUR,-12
-Delta Plumbing,office@delta.example,INV-1004,420,GBP,-25
-Echo Media,accounts@echo.example,INV-1005,3100,USD,-40
-Blue Fox LLC,billing@bluefox.example,INV-1006,600,USD,-11
-Fable Design,pay@fable.example,INV-1007,990,EUR,20
+debtor_name,debtor_email,invoice_no,amount,currency,days_from_today,state,state_days
+Larkspur Bakery,larkspur.ap@example.com,INV-2001,1200,GBP,-11,draft,
+Tidewater Logistics,tidewater.billing@example.com,INV-2002,3400,USD,-12,promised,6
+Quillfeather Press,quillfeather.accounts@example.com,INV-2003,850,EUR,-6,replied,
+Copperleaf Dental,copperleaf.finance@example.com,INV-2004,640,GBP,-30,paid,1
+Tidewater Logistics,tidewater.billing@example.com,INV-2005,1900,USD,-40,paid,2
+Quillfeather Press,quillfeather.accounts@example.com,INV-2006,500,EUR,-20,paid,3
+Brambleworth Joinery,brambleworth.office@example.com,INV-2007,2750,EUR,-55,promised,-8
+Brambleworth Joinery,brambleworth.office@example.com,INV-2008,900,EUR,-33,open,
+Juniper Row Cafe,juniper.pay@example.com,INV-2009,420,USD,5,open,

@@ -21,7 +21,8 @@ Project settings: Root Directory `app`, framework Next.js, Node 20.x. `vercel.js
 | `LLM_PROVIDER` | `gemini` |
 | `LLM_MODEL` | `gemini-2.5-flash` |
 | `GEMINI_API_KEY` | secret; add with `printf %s "$GEMINI_API_KEY" \| vercel env add GEMINI_API_KEY production` |
-| `BASE_URL` | the production URL (used in opt-out and digest links) |
+| `BASE_URL` | `https://chaseless-nine.vercel.app` (opt-out and digest links) |
+| `SESSION_SECRET` | secret; random 32+ bytes, piped via CLI. Signs stateless sessions so login works across Vercel functions |
 
 Not set (stay off): `FLAG_GROQ`, `FLAG_ONBOARDING`, `FLAG_DIGEST`, `FLAG_FORECAST`, `FLAG_WEBLLM`, `ADMIN_EMAILS`.
 

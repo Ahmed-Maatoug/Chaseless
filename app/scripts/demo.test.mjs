@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-const C = await import('../lib/core.mjs'); const D = await import('../lib/demo.mjs');
+const C = await import('../lib/core.mjs'); const D = await import('../lib/demo.mjs'); const I = await import('../lib/insights.mjs');
 const file = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'demo-')), 'd.db');
 const withEnv = (env, fn) => { const o = {}; for (const k in env) { o[k] = process.env[k]; env[k] === undefined ? delete process.env[k] : (process.env[k] = env[k]); } try { return fn(); } finally { for (const k in o) o[k] === undefined ? delete process.env[k] : (process.env[k] = o[k]); } };
 test('demo: login from env only, seeded invoices, no admin, opt-in from env', () => withEnv({ DEMO_EMAIL: 'demo@chaseless.example', DEMO_PASSWORD: 'long-demo-password-1', DEMO_COPILOT_OPT_IN: '1' }, () => {
@@ -8,12 +8,12 @@ test('demo: login from env only, seeded invoices, no admin, opt-in from env', ()
   const users = db.prepare('SELECT * FROM users').all();
   assert.equal(users.length, 1); assert.equal(users[0].email, 'demo@chaseless.example'); assert.equal(users[0].is_admin, 0); assert.equal(users[0].copilot_llm_opt_in, 1);
   assert.ok(C.checkPw('long-demo-password-1', users[0].pw_hash));
-  assert.equal(db.prepare('SELECT COUNT(*) c FROM invoices').get().c, 7);
-  assert.equal(db.prepare("SELECT due_date FROM invoices WHERE invoice_no='INV-1005'").get().due_date, '2026-09-04');
+  assert.equal(db.prepare('SELECT COUNT(*) c FROM invoices').get().c, 9);
+  assert.equal(db.prepare("SELECT due_date FROM invoices WHERE invoice_no='INV-2005'").get().due_date, '2026-09-04');
 }));
 test('demo: resets on every cold start (fresh DB)', () => withEnv({ DEMO_EMAIL: 'd@x.example', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
   const f = file(); const db = D.openDemoDb({ file: f }); db.prepare("UPDATE invoices SET status='paid'").run(); db.close();
-  const db2 = D.openDemoDb({ file: f }); assert.equal(db2.prepare("SELECT COUNT(*) c FROM invoices WHERE status='paid'").get().c, 0);
+  const db2 = D.openDemoDb({ file: f }); assert.equal(db2.prepare("SELECT COUNT(*) c FROM invoices WHERE status='paid'").get().c, 3);
 }));
 test('demo: no env login -> no users created (never a default password)', () => withEnv({ DEMO_EMAIL: undefined, DEMO_PASSWORD: undefined }, () => {
   assert.equal(D.openDemoDb({ file: file() }).prepare('SELECT COUNT(*) c FROM users').get().c, 0);
@@ -47,4 +47,38 @@ test('signed sessions (SESSION_SECRET) work across separate demo DBs, reject tam
   assert.equal(C.sessionUser(b, t).email, 'demo@x.example');
   assert.equal(C.sessionUser(b, t.slice(0, -2) + 'AA'), null);
   assert.equal(C.sessionUser(b, t, Date.now() + 8 * 86400e3), null);
+}));
+test('revertInvoiceStatus restores status, promised_date and the reminder drafts the change skipped', () => {
+  const db = C.openDb(file()); const u = C.createUser(db, 'r@x.example', 'password-123456'); db.prepare("UPDATE users SET plan='growth' WHERE id=?").run(u);
+  C.importCsv(db, u, 'debtor_name,debtor_email,invoice_no,amount,currency,due_date\nA,a@a.example,I1,10,USD,2026-09-01');
+  const id = db.prepare('SELECT id FROM invoices').get().id;
+  const ins = db.prepare(`INSERT INTO reminders(invoice_id,stage,scheduled_date,status,subject,body) VALUES(?,?,?,?,'s','b')`);
+  ins.run(id, 21, '2026-09-22', 'draft'); ins.run(id, 35, '2026-10-06', 'approved'); ins.run(id, 3, '2026-09-04', 'sent');
+  C.setInvoiceStatus(db, u, id, 'promised', { promisedDate: '2026-11-01' });
+  assert.equal(db.prepare("SELECT COUNT(*) c FROM reminders WHERE status='skipped'").get().c, 2);
+  C.setInvoiceStatus(db, u, id, 'paid');
+  assert.equal(C.revertInvoiceStatus(db, u, id).status, 'promised'); // back to promised, drafts stay skipped (promise stops them)
+  let inv = db.prepare('SELECT * FROM invoices WHERE id=?').get(id);
+  assert.deepEqual([inv.status, inv.promised_date, inv.paid_date], ['promised', '2026-11-01', null]);
+  assert.equal(db.prepare("SELECT COUNT(*) c FROM reminders WHERE status='skipped'").get().c, 2);
+  assert.equal(C.revertInvoiceStatus(db, u, id).ok, false); // single step only
+  // open -> paid -> revert restores the drafts with their own previous status; sent stays sent
+  C.setInvoiceStatus(db, u, id, 'open'); db.prepare("UPDATE reminders SET status=CASE stage WHEN 21 THEN 'draft' WHEN 35 THEN 'approved' ELSE status END, note=NULL").run();
+  C.setInvoiceStatus(db, u, id, 'paid'); C.revertInvoiceStatus(db, u, id);
+  assert.deepEqual(db.prepare('SELECT stage, status FROM reminders ORDER BY stage').all().map((r) => `${r.stage}:${r.status}`), ['3:sent', '21:draft', '35:approved']);
+  assert.equal(db.prepare('SELECT status FROM invoices WHERE id=?').get(id).status, 'open');
+  assert.equal(C.revertInvoiceStatus(db, u + 99, id), false); // other client's invoice: not found
+});
+test('rich demo seed: every state, wins + streak, low-health client, one pending draft, 2+ currencies, example.com only', () => withEnv({ DEMO_EMAIL: 'demo@example.com', DEMO_PASSWORD: 'long-demo-password-1' }, () => {
+  const db = D.openDemoDb({ file: file(), today: '2026-10-15' }); const id = db.prepare('SELECT id FROM users').get().id;
+  const st = new Set(db.prepare('SELECT status FROM invoices').all().map((r) => r.status));
+  for (const s of ['open', 'promised', 'replied', 'paid']) assert.ok(st.has(s), s);
+  assert.ok(db.prepare("SELECT 1 FROM invoices WHERE status='open' AND due_date < '2026-10-15'").get());
+  assert.ok(db.prepare("SELECT 1 FROM invoices WHERE status='promised' AND promised_date >= '2026-10-15'").get());
+  assert.ok(db.prepare("SELECT COUNT(*) c FROM invoices WHERE status='paid'").get().c >= 2);
+  assert.equal(db.prepare("SELECT COUNT(*) c FROM reminders WHERE status='draft'").get().c, 1);
+  assert.ok(db.prepare('SELECT COUNT(DISTINCT currency) c FROM invoices').get().c >= 2);
+  assert.ok(db.prepare('SELECT debtor_email e FROM invoices').all().every((r) => /@example\.com$/.test(r.e)));
+  assert.ok(I.getWins(db, id).length >= 3); assert.ok(I.getStreak(db, id, '2026-10-15').days >= 2);
+  assert.equal(I.getClientHealth(db, id, '2026-10-15')[0].band, 'risk');
 }));
