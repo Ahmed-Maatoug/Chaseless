@@ -15,3 +15,5 @@ coverage/
 .next*/
 .next-build*/
 out/
+.owner-token
+.preview-secret

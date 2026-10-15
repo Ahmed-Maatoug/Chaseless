@@ -1,3 +1,6 @@
+import { cookies, headers } from 'next/headers';
+import { takeQuota, isOwner } from '@/lib/aiquota.mjs';
+import { isProtectedDemoUser } from '@/lib/core.mjs';
 import { planAllows } from '@/lib/plans.mjs';
 import { NextResponse } from 'next/server';
 import { db, currentUser, limited, sameOrigin, today } from '@/lib/server';
@@ -21,7 +24,12 @@ export async function POST(req: Request) {
     if (!isEnabled('webllm', db)) return NextResponse.json({ error: 'privacy mode disabled' }, { status: 404 });
     return NextResponse.json(localToolRun(db, u.id, message, { today: today() as any, mode }));
   }
-  const r = (await askCopilot(db, u.id, message, { today: today() as any, mode })) as unknown as CopilotResponse;
+  const jar = await cookies(); const h = await headers();
+  const ip = (h.get('x-forwarded-for') || h.get('x-real-ip') || 'local').split(',')[0].trim();
+  const isDemo = !!u.demo_session || isProtectedDemoUser(u);
+  const q = takeQuota({ isDemo, owner: isOwner(jar.get('owner')?.value), counterCookie: jar.get('cq')?.value, ip });
+  const r = (await askCopilot(db, u.id, message, { today: today() as any, mode, allowLlm: q.allow })) as unknown as CopilotResponse;
+  if (q.cookie) jar.set('cq', q.cookie, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 2 * 86400 });
   if (r.cards && !isEnabled('priorities', db)) delete r.cards;
   return NextResponse.json(r);
 }

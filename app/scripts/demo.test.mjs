@@ -2,6 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const C = await import('../lib/core.mjs'); const D = await import('../lib/demo.mjs'); const I = await import('../lib/insights.mjs');
 const file = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'demo-')), 'd.db');
+const withEnvAsync = async (env, fn) => { const o = {}; for (const k in env) { o[k] = process.env[k]; process.env[k] = env[k]; } try { return await fn(); } finally { for (const k in o) o[k] === undefined ? delete process.env[k] : (process.env[k] = o[k]); } };
 const withEnv = (env, fn) => { const o = {}; for (const k in env) { o[k] = process.env[k]; env[k] === undefined ? delete process.env[k] : (process.env[k] = env[k]); } try { return fn(); } finally { for (const k in o) o[k] === undefined ? delete process.env[k] : (process.env[k] = o[k]); } };
 test('demo: login from env only, seeded invoices, no admin, opt-in from env', () => withEnv({ DEMO_EMAIL: 'demo@chaseless.example', DEMO_PASSWORD: 'long-demo-password-1', DEMO_COPILOT_OPT_IN: '1' }, () => {
   const db = D.openDemoDb({ file: file(), today: '2026-10-14' });
@@ -110,4 +111,28 @@ test('shared demo account is read-only-safe: no reset, no delete, never admin; d
   const other = C.createUser(db, 'real@client.example', 'another-password-1');
   assert.ok(!C.sessionUser(db, C.createSession(db, other)).demo_session);
   assert.ok(C.requestPasswordReset(db, 'real@client.example', 'http://x'));
+}));
+test('demo AI budget: 3 per session/day, 3 per IP/day, global budget, owner bypass, 4th call falls back politely', async () => withEnvAsync({ SESSION_SECRET: 'z'.repeat(32), OWNER_COPILOT_TOKEN: 'owner-test-token-123' }, async () => {
+  const Q = await import('../lib/aiquota.mjs'); const CP = await import('../lib/copilot.mjs'); Q._resetForTests();
+  const now = Date.parse('2026-10-16T09:00:00Z'); let cookie;
+  for (let i = 0; i < 3; i++) { const r = Q.takeQuota({ isDemo: true, counterCookie: cookie, ip: '1.1.1.1', now }); assert.equal(r.allow, true); cookie = r.cookie; }
+  assert.deepEqual(Q.takeQuota({ isDemo: true, counterCookie: cookie, ip: '9.9.9.9', now }).reason, 'session');      // 4th in session
+  assert.equal(Q.takeQuota({ isDemo: true, counterCookie: undefined, ip: '1.1.1.1', now }).reason, 'ip');           // new session, same IP
+  assert.equal(Q.readCounter(cookie.replace(/\.3\./, '.0.'), now), 0); assert.equal(Q.readCounter(cookie, now), 3);
+  assert.equal(Q.readCounter(cookie, now + 86400e3), 0);                                                             // next day resets
+  for (let i = 0; i < 20; i++) Q.takeQuota({ isDemo: true, ip: `10.0.0.${i}`, now });
+  assert.equal(Q.takeQuota({ isDemo: true, ip: '3.3.3.3', now }).reason, 'global');
+  assert.equal(Q.takeQuota({ isDemo: true, owner: true, ip: '3.3.3.3', now }).allow, true);
+  assert.equal(Q.takeQuota({ isDemo: false, ip: '3.3.3.3', now }).allow, true);                                     // real accounts not capped here
+  assert.ok(Q.isOwner(Q.sha('owner-test-token-123'))); assert.ok(!Q.isOwner(Q.sha('nope'))); assert.ok(Q.ownerTokenOk('owner-test-token-123')); assert.ok(!Q.ownerTokenOk('x'));
+  // 4th call: provider is never called and the reply starts with the polite line
+  const db = C.openDb(file()); const u = C.createUser(db, 'q@x.example', 'password-123456');
+  let calls = 0; const provider = { name: 'mock', chat: async () => { calls++; throw new Error('should not be called'); } };
+  const r = await CP.askCopilot(db, u, 'who owes me the most?', { provider, allowLlm: false });
+  assert.equal(calls, 0); assert.equal(r.engine, 'rules'); assert.ok(r.reply.startsWith(Q.RESTING_LINE));
+  // provider quota 429 -> same polite fallback
+  const p429 = { name: 'mock', chat: async () => { throw new Error('LLM HTTP 429'); } };
+  assert.ok((await CP.askCopilot(db, u, 'who owes me the most?', { provider: p429 })).reply.startsWith(Q.RESTING_LINE));
+  const p500 = { name: 'mock', chat: async () => { throw new Error('LLM HTTP 500'); } };
+  assert.ok(!(await CP.askCopilot(db, u, 'who owes me the most?', { provider: p500 })).reply.startsWith(Q.RESTING_LINE));
 }));

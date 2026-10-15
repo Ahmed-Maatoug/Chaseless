@@ -22,7 +22,7 @@ Late invoices eat your cash and your week. Many owners find built-in accounting 
 
 ## Pricing
 - Pilot - $49 one-off: chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you (our staff see your invoice and client data for this; see privacy policy).
-- Starter - $39/month: up to 50 open invoices, 1 user, full reminder sequences, dashboard.
+- Starter - $39/month: up to 50 open invoices, full reminder sequences, dashboard. Plan term: Starter: 1 user.
 - Growth - $99/month: unlimited invoices, promise-to-pay tracking, client health scores, daily chase list, cash-flow forecast, weekly digest, AI chat and voice (opt-in), priority support.
 Cancel anytime. Prices exclude VAT/sales tax where applicable.
 

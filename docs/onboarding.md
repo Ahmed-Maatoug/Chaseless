@@ -12,7 +12,7 @@ Chaseless is for business-to-business invoices only. Reminders are written as yo
 | Plan | Price | What you get |
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
-| Starter | $39/month | Up to 50 open invoices, 1 user, full reminder sequences, dashboard |
+| Starter | $39/month | Up to 50 open invoices, full reminder sequences, dashboard. Starter: 1 user |
 | Growth | $99/month | Unlimited invoices, promise-to-pay tracking, client health, daily chase list, cash-flow forecast, weekly digest, AI chat and voice (opt-in), priority support |
 
 Cancel anytime. Prices exclude VAT/sales tax where applicable. *(Checkout coming soon. Join the waitlist on the home page in the meantime.)*

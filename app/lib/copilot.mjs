@@ -1,3 +1,4 @@
+import { RESTING_LINE } from './aiquota.mjs';
 // Chase copilot: Q&A over the signed-in client's OWN invoices. Read-only tools + draft-only + one navigation tool.
 // There is deliberately NO send/approve/mark-paid/delete tool. Approval gating stays in core.approveBatch.
 import { iso, daysBetween, STAGES, MIN_GAP_DAYS, lastSentToDebtor, isBusinessHours, isSuppressed, logEvent, templateDraft } from './core.mjs';
@@ -191,14 +192,18 @@ export async function askCopilot(db, clientId, message, opts = {}) {
   const text = String(message || '').slice(0, 500);
   const mode = opts.mode === 'voice' ? 'voice' : 'typed';
   const provider = opts.provider !== undefined ? opts.provider : copilotProvider(db, clientId);
-  if (provider) {
+  // opts.allowLlm === false: demo budget used up. A provider 429 (quota) also falls back politely.
+  let resting = !!provider && opts.allowLlm === false;
+  if (provider && !resting) {
     try { return await askLlm(db, clientId, text, provider, today, now, mode); }
-    catch (e) { logEvent(db, clientId, 'copilot_query', { mode, intent: 'llm_error', matched_command: false, error: String(e.message).slice(0, 100) }); }
+    catch (e) { if (/\b429\b/.test(String(e.message))) resting = true; logEvent(db, clientId, 'copilot_query', { mode, intent: 'llm_error', matched_command: false, error: String(e.message).slice(0, 100) }); }
   }
   const { intent, invoice } = detectIntent(text);
   const out = ['help', 'send_request'].includes(intent) ? {} : runTool(db, clientId, intent, { invoice }, today, now);
   logEvent(db, clientId, 'copilot_query', { mode, intent, matched_command: intent !== 'help', engine: 'rules' });
-  return { ...render(intent, out), intent, engine: 'rules' };
+  const r = render(intent, out);
+  if (resting) return { ...r, reply: `${RESTING_LINE}\n\n${r.reply}`, intent, engine: 'rules', resting: true };
+  return { ...r, intent, engine: 'rules' };
 }
 
 /** Strips internal ids before tool output reaches the model, so it can only cite invoice numbers. */
