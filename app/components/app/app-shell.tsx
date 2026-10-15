@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from 'next-themes';
-import { LayoutDashboard, FileText, CheckCheck, Send, Settings, Shield, Search, Sparkles, Menu, LogOut, Upload, Moon, X, ArrowRight, CircleAlert, TriangleAlert, Info, CircleCheck, History, Users, Trophy, Newspaper, Rocket, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, FileText, CheckCheck, Send, Settings, Shield, Search, Sparkles, Menu, LogOut, Upload, Moon, X, ArrowRight, CircleAlert, TriangleAlert, Info, CircleCheck, History, Users, Trophy, Newspaper, TrendingUp, Rocket, HelpCircle } from 'lucide-react';
 import { CopilotChat } from './copilot/chat';
 import { TodayCards } from './today-cards';
 import type { PriorityCard } from '@/lib/contracts';
@@ -15,7 +15,7 @@ import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, Command
 import { urgentCount } from './priorities';
 import { cn } from '@/lib/utils';
 
-const MODERN = ['/dashboard', '/invoices', '/settings', '/approvals', '/clients', '/wins', '/digest', '/onboarding'];
+const MODERN = ['/dashboard', '/invoices', '/settings', '/approvals', '/clients', '/wins', '/digest', '/onboarding', '/forecast'];
 type U = { email: string; brand: string; plan: string; isAdmin: boolean; paused: boolean };
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, key: 'd' },
@@ -24,11 +24,12 @@ const NAV = [
   { href: '/approvals', label: 'Approvals', icon: CheckCheck, key: 'a' },
   { href: '/outbox', label: 'Outbox', icon: Send, key: 'o' },
   { href: '/wins', label: 'Wins', icon: Trophy, key: 'w' },
+  { href: '/forecast', label: 'Forecast', icon: TrendingUp, key: 'f' },
   { href: '/digest', label: 'Weekly digest', icon: Newspaper, key: 'r' },
   { href: '/settings', label: 'Settings', icon: Settings, key: 's' },
 ];
 
-export type ShellFlags = { copilot: boolean; voice: boolean; priorities: boolean; digest?: boolean; onboarding?: boolean };
+export type ShellFlags = { copilot: boolean; voice: boolean; priorities: boolean; digest?: boolean; onboarding?: boolean; forecast?: boolean };
 export function AppShell({ cards, user, flags, onboarding, children }: { user: U; cards: PriorityCard[] | null; flags: ShellFlags; onboarding?: { done: number; total: number }; children: React.ReactNode }) {
   const [cmd, setCmd] = useState(false);
   const [copilot, setCopilot] = useState(false);
@@ -37,7 +38,8 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
   const router = useRouter();
   const path = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
-  const nav = user.isAdmin ? [...NAV, { href: '/admin', label: 'Admin', icon: Shield, key: 'x' }] : NAV;
+  const base = NAV.filter(n => n.href !== '/forecast' || flags.forecast); // hide features that are off
+  const nav = user.isAdmin ? [...base, { href: '/admin', label: 'Admin', icon: Shield, key: 'x' }] : base;
   const gPressed = useRef(0);
 
   useEffect(() => { setMobile(false); }, [path]);

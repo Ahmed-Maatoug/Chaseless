@@ -102,7 +102,7 @@ export default async function Page(props: any) {
     {/* Forecast + aging */}
     <section className="mt-3 grid gap-3 lg:grid-cols-5">
       <Card className="lg:col-span-3">
-        <CardHeader><CardTitle>Cash-in forecast</CardTitle><CardDescription>{hasRange ? `Rest of ${monthName}: low, expected and high.` : 'Unpaid amounts by due date (or promised date), next 8 weeks. Late invoices count in this week. A schedule, not a prediction.'}</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Cash-in forecast <a href="/forecast" className="ml-2 text-xs font-normal text-link underline underline-offset-4">Open forecast</a></CardTitle><CardDescription>{hasRange ? `Rest of ${monthName}: low, expected and high.` : 'Unpaid amounts by due date (or promised date), next 8 weeks. Late invoices count in this week. A schedule, not a prediction.'}</CardDescription></CardHeader>
         <CardContent>
           {hasRange && <div className="mb-6 border-b border-border pb-6"><ForecastRange points={fc.data} label={(insights as any).FORECAST_LABEL} /></div>}
           {sched.some(p => p.expected > 0) ? (<>{hasRange && <p className="mb-2 text-xs font-medium text-muted-foreground">Due-date schedule, next 8 weeks</p>}<ForecastChart points={sched} hasRange={false} /></>) :
