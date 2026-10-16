@@ -5,7 +5,7 @@
 This Data Processing Agreement ("**DPA**") forms part of the Chaseless Terms of Service (the "**Agreement**") between:
 
 - the customer business that accepted the Agreement ("**Customer**", the **controller**); and
-- Ahmed Maatoug, trading as Chaseless, of Tunisia (full postal address available on request at thunderlock3@gmail.com) ("**Chaseless**", the **processor**).
+- Ahmed Maatoug, trading as Chaseless, of Hammam Sousse 4011, Sousse, Tunisia ("**Chaseless**", the **processor**).
 
 It applies whenever Chaseless processes Customer Personal Data subject to the EU GDPR (Regulation (EU) 2016/679), the UK GDPR and Data Protection Act 2018, or, where applicable, the California Consumer Privacy Act as amended (CCPA) (together "**Data Protection Laws**"). If this DPA conflicts with the Agreement, this DPA prevails. If it conflicts with the SCCs or UK Transfer Addendum/IDTA, those prevail.
 
@@ -116,7 +116,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Item | Detail |
 |---|---|
 | Data exporter / controller | Customer: name, address and contact as given at sign-up |
-| Data importer / processor | Ahmed Maatoug, trading as Chaseless, Tunisia (full postal address available on request at thunderlock3@gmail.com), contact: thunderlock3@gmail.com |
+| Data importer / processor | Ahmed Maatoug, trading as Chaseless, Hammam Sousse 4011, Sousse, Tunisia, contact: thunderlock3@gmail.com |
 | Tunisia importer (Module 3, if applicable) | Tunisia-based Pilot reviewers; details to be confirmed before paid launch |
 | Data subjects | Customer's business clients' contacts who receive invoices (e.g. accounts payable staff, named contacts, sole traders); Customer's own users |
 | Categories of data | Debtor name; debtor email address; invoice number; amount; currency; due date; debtor time zone (optional); invoice status (open / paid / replied / promised), promised date, paid date; optional payment-history baseline consisting **only** of due-date / paid-date pairs (no names, emails, amounts or invoice numbers); reminder subject and body; reminder stage, schedule, approval and send timestamps; opt-out records (debtor email + time); once real sending is live, delivery / bounce / complaint status |

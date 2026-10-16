@@ -14,7 +14,7 @@ Chaseless is business-to-business software. It helps small service businesses dr
 | Item | Detail |
 |---|---|
 | Controller | Ahmed Maatoug, trading as Chaseless |
-| Address | Tunisia (full postal address available on request at thunderlock3@gmail.com) |
+| Address | Hammam Sousse 4011, Sousse, Tunisia |
 | Privacy contact | thunderlock3@gmail.com |
 | Data Protection Officer | Not appointed. We are not currently required to appoint one. |
 | EU representative (GDPR Art. 27) | Not appointed. We are not currently required to appoint one. |
@@ -169,4 +169,4 @@ We will post updates here and, for material changes, notify account holders by e
 
 ## 13. Contact
 
-Ahmed Maatoug, trading as Chaseless, Tunisia (full postal address available on request at thunderlock3@gmail.com), thunderlock3@gmail.com.
+Ahmed Maatoug, trading as Chaseless, Hammam Sousse 4011, Sousse, Tunisia, thunderlock3@gmail.com.

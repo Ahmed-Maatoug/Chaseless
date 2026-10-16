@@ -4,7 +4,7 @@
 
 **Last updated:** 16 October 2026
 
-These Terms of Service ("**Terms**") form a contract between Ahmed Maatoug, trading as Chaseless, of Tunisia (full postal address available on request at thunderlock3@gmail.com) ("**Chaseless**", "**we**", "**us**"), and the business that creates an account or buys a plan ("**Customer**", "**you**"). By creating an account or paying for a plan, you agree to these Terms on behalf of your business and confirm you have authority to do so.
+These Terms of Service ("**Terms**") form a contract between Ahmed Maatoug, trading as Chaseless, of Hammam Sousse 4011, Sousse, Tunisia ("**Chaseless**", "**we**", "**us**"), and the business that creates an account or buys a plan ("**Customer**", "**you**"). By creating an account or paying for a plan, you agree to these Terms on behalf of your business and confirm you have authority to do so.
 
 ## 1. The Service
 
@@ -116,4 +116,4 @@ Governing law and courts: to be confirmed before paid launch (pending legal revi
 
 ## 16. Contact
 
-Ahmed Maatoug, trading as Chaseless · Tunisia (full postal address available on request at thunderlock3@gmail.com) · thunderlock3@gmail.com
+Ahmed Maatoug, trading as Chaseless · Hammam Sousse 4011, Sousse, Tunisia · thunderlock3@gmail.com
