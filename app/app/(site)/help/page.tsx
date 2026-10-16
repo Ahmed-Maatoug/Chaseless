@@ -75,8 +75,8 @@ export default function HelpPage() {
         <p>Every reminder ends with an opt-out link. If your client uses it, they get no more automated reminders from your account, and pending reminders to that address are cancelled. You can still email them yourself.</p>
         {f.wins && <><h3>Wins</h3><p>See invoices that were paid after chasing at <code>/wins</code>.{f.streak && ' Keep your streak going by getting invoices paid.'}</p></>}
         {f.digest && <><h3>Weekly digest</h3><p>A weekly summary of your invoices and reminders at <code>/digest</code>.</p></>}
-        {f.copilot && <><h3>AI assist (optional, off by default)</h3>
-          <p>AI assist is off until you turn it on in <strong>Settings → AI assist</strong>.</p>
+        {f.copilot && <><h3>AI assist (coming with paid plans)</h3>
+          <p>AI assist will come with paid plans; it&apos;s off and unavailable today.</p>
           <ul>
             <li>When on, your questions and the invoice details they mention are sent to Google (Gemini) to answer them. On Gemini&apos;s free tier, Google may use these prompts to improve its products.</li>
             <li>Reminder emails are still written from templates. AI never sends anything.</li>
@@ -108,7 +108,7 @@ export default function HelpPage() {
           <ul>
             <li><strong>Pilot – $49 one-off:</strong> up to 10 invoices over 30 days. We set it up with you, and our team reviews drafts alongside you. Every reminder still needs your approval.</li>
             <li><strong>Starter – $39/month:</strong> 1 user, up to 50 open invoices, reminder drafts written from templates that you approve, dashboard and cash-in schedule.</li>
-            <li><strong>Growth – $99/month:</strong> everything in Starter, plus unlimited invoices, client health pages, a daily chase list and optional AI chat and voice (off by default; when on, your questions go to Google Gemini). {flagOn('forecast') && f.digest ? 'Includes the forecast and weekly digest.' : 'Forecast and weekly digest are coming soon.'}</li>
+            <li><strong>Growth – $99/month:</strong> everything in Starter, plus unlimited invoices, client health pages, a daily chase list and AI chat and voice, coming with paid plans (off and unavailable today). {flagOn('forecast') && f.digest ? 'Includes the forecast and weekly digest.' : 'Forecast and weekly digest are coming soon.'}</li>
           </ul>
           <p>Prices are in USD and exclude VAT/sales tax where applicable. No success fees or commission on amounts recovered. See <Link href="/pricing">pricing</Link>.</p>
         </QA>
@@ -123,7 +123,7 @@ export default function HelpPage() {
         <QA q="What's deleted when I delete my account?"><p>Account → Delete account permanently erases from our database: your account, invoices, drafts, sent reminders, outbox history, opt-out records, baseline, digest links, client preferences and analytics events linked to you.</p><p>We keep only a <strong>hashed suppression list</strong> of email addresses that opted out of reminders, so those people are never contacted through Chaseless again. The addresses aren&apos;t stored in readable form and the list isn&apos;t used for anything else.</p></QA>
         <h3>AI</h3>
         <QA q="Does Chaseless use AI to write my reminders?"><p>No. Reminder emails are written from templates. AI never sends anything.</p></QA>
-        {f.copilot && <QA q="What's AI assist?"><p>An optional assistant that answers questions about your invoices. It&apos;s off by default; you turn it on in Settings. When on, your questions and the invoice details they mention are sent to Google (Gemini). On Gemini&apos;s free tier, Google may use these prompts to improve its products. You can turn it off at any time.</p></QA>}
+        {f.copilot && <QA q="What's AI assist?"><p>An assistant that answers questions about your invoices. AI assist will come with paid plans; it&apos;s off and unavailable today.</p></QA>}
         <h3>Deliverability</h3>
         <QA q="Will emails land in spam?"><p>Your reminders are capped at one per client every 5 days and only go out in business hours. Sending pauses automatically if bounces exceed 2% or spam complaints exceed 0.1%.</p></QA>
         <QA q="What happens when someone opts out?"><p>They&apos;re never emailed by your account again, and any pending reminders to them are cancelled.</p></QA>

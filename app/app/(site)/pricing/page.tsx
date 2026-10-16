@@ -14,7 +14,7 @@ export default function PricingPage() {
     { id: 'starter', name: 'Starter', price: '$39', per: '/mo', cta: 'Choose Starter', items: ['1 user, up to 50 open invoices', 'Reminder drafts written from templates, which you approve, with a tone designed to protect client relationships', 'Dashboard and cash-in schedule'] },
     { id: 'growth', name: 'Growth', price: '$99', per: '/mo', cta: 'Choose Growth', items: ['Everything in Starter, plus unlimited invoices', 'Client health pages and a daily chase list',
       <>Forecast{!forecast && <Soon />}</>, <>Weekly digest{!digest && <Soon />}</>,
-      "Optional AI chat and voice in Chase. It's off by default; when on, your questions go to Google (Gemini)"] },
+      "AI chat and voice: coming with paid plans (off and unavailable today)"] },
   ];
   return (
     <Page eyebrow="Pricing" title="Simple pricing for getting paid on time" sub={<>Start with a $49 pilot. Upgrade only if it saves you time.<span className="mt-6 flex flex-wrap gap-3"><Link className={buttonVariants({ variant: 'outline', className: '!no-underline' })} href="/book">Book a demo</Link></span></>}>

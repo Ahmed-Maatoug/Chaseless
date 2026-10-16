@@ -9,7 +9,7 @@ export const proofV2 = [
   'You approve every reminder before it goes out',
   'Hosted in the EU (Vercel, Frankfurt)',
   'No analytics or tracking cookies',
-  'AI is optional and off by default',
+  'AI assist will come with paid plans; it’s off and unavailable today',
   'Live demo, plus a $49 pilot that doesn’t renew',
   'Cancel monthly plans at any time',
 ];
@@ -18,7 +18,7 @@ export const faqV2 = [
   { q: 'Will Chaseless email my clients without asking?', a: 'No. Nothing goes out until you approve it.' },
   { q: 'Is this a collections agency?', a: 'No. It’s software you use to send your own polite reminders, from you to your client.' },
   { q: 'Who sees my invoice data?', a: 'Only you and the providers listed on /subprocessors. The data is hosted in the EU.' },
-  { q: 'Do you use AI?', a: 'Only if you switch it on. It’s off by default, and when it’s on, your questions go to Google (Gemini).' },
+  { q: 'Do you use AI?', a: 'Not today. AI assist will come with paid plans; it’s off and unavailable today. Reminders are written from templates.' },
   { q: 'What does the pilot include?', a: 'Up to 10 invoices over 30 days for $49, one-time. We set it up with you, and it doesn’t renew.' },
   { q: 'Can I cancel?', a: 'Yes. Monthly plans cancel at any time and stay active until the end of the period you’ve paid for.' },
   { q: 'Which countries do you support?', a: 'Small businesses in the US, UK and EU.' },

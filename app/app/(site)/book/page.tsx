@@ -15,7 +15,7 @@ const SEE = [
   'Client pages listing everyone who owes you, worst first, with an activity timeline.',
   'Approvals: you approve every reminder before anything is sent.',
   'The Chase panel (⌘J / Ctrl+J): today’s cards, plus chat that answers from your own invoices and never sends anything.',
-  'AI is off by default and only used if you opt in from Settings.',
+  "AI assist will come with paid plans; it's off and unavailable today.",
 ];
 export default function BookPage() {
   return (
