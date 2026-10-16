@@ -1,8 +1,9 @@
+import { withSeo } from '@/lib/seo';
 import Link from 'next/link';
 import { Page, Section, QA } from '@/components/site/page-kit';
 import { flagOn } from '@/components/app/data';
 // Copy: /workspace/startup/ops/help-faq-contact.md (Ops, 15 Oct 2026). [FLAG: x] blocks render only when that flag is on.
-export const metadata = { title: 'Help and FAQ — Chaseless' };
+export const metadata = withSeo('/help', { title: 'Help and FAQ — Chaseless', description: 'How Chaseless drafts reminders, the reminder schedule, approvals, opt-outs and answers to common questions.' });
 export const dynamic = 'force-dynamic';
 const STAGES = [['3 days before due', 'Friendly heads-up'], ['3 days after due', 'Friendly reminder'], ['10 days after due', 'Follow-up'], ['21 days after due', 'Second follow-up'], ['35 days after due', 'Second follow-up']];
 export default function HelpPage() {

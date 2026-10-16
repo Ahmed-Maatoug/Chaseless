@@ -1,9 +1,11 @@
+import { withSeo } from '@/lib/seo';
 import { limited, sessionCookieOptions, db } from '@/lib/server';
 import { checkPw, createSession } from '@/lib/core.mjs';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { tryDemo } from '@/lib/demo-login';
 import { publicDemoLogin } from '@/lib/preview';
+export const metadata = withSeo('/login', { title: 'Log in — Chaseless', description: 'Log in to Chaseless, or try the demo in one click.' });
 async function login(fd: FormData) {
   'use server';
   if (await limited('login', String(fd.get('email') || ''))) redirect('/login?e=rate');

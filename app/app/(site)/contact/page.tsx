@@ -1,8 +1,9 @@
+import { withSeo } from '@/lib/seo';
 import Link from 'next/link';
 import { Page, Section } from '@/components/site/page-kit';
 import { buttonVariants } from '@/components/ui/button';
 // Copy: /workspace/startup/ops/help-faq-contact.md (Ops, 15 Oct 2026). No form: nothing on this page sends email.
-export const metadata = { title: 'Contact — Chaseless' };
+export const metadata = withSeo('/contact', { title: 'Contact — Chaseless', description: 'Get in touch with Chaseless about the product, privacy or your account.' });
 const EMAIL = 'thunderlock3@gmail.com';
 export default function ContactPage() {
   return (

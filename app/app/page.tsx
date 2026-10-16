@@ -1,3 +1,4 @@
+import { withSeo } from '@/lib/seo';
 import { db, currentUser } from '@/lib/server';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -12,7 +13,7 @@ import { tryDemo } from '@/lib/demo-login';
 import { heroV2, proofV2, faqV2, finalCtaV2, metaV2 } from '@/components/site/copy-v2';
 import { ProductMockup } from '@/components/marketing/product-mockup';
 // Meta description: /workspace/startup/growth/page-copy.md (N4).
-export const metadata = { title: { absolute: 'Chaseless: polite invoice reminders you approve' }, openGraph: { title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' }, description: 'Chaseless is invoice-reminder software for small agencies and consultancies. It drafts polite follow-ups, and you approve every one before it goes out.' };
+export const metadata = withSeo('/', { title: { absolute: 'Chaseless: polite invoice reminders you approve' }, openGraph: { title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' }, description: 'Chaseless is invoice-reminder software for small agencies and consultancies. It drafts polite follow-ups, and you approve every one before it goes out.' });
 import { ArrowRight, Check, ShieldCheck, PenLine, BadgeCheck, LayoutDashboard, ChevronDown, Briefcase, Lightbulb, Wrench, Clock, Ban, MailCheck } from 'lucide-react';
 
 async function joinWaitlist(fd: FormData) {

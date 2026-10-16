@@ -1,10 +1,11 @@
+import { withSeo } from '@/lib/seo';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { Page, Section, QA, Soon } from '@/components/site/page-kit';
 import { buttonVariants } from '@/components/ui/button';
 import { flagOn } from '@/components/app/data';
 // Copy: /workspace/startup/growth/page-copy.md (Growth draft, plan split approved by Chief 2026-10-15). Checkout is off, so CTAs go to /contact.
-export const metadata = { title: 'Pricing — Chaseless', description: 'Start with a $49 pilot. Upgrade only if it saves you time. Monthly plans from $39, cancel any time.' };
+export const metadata = withSeo('/pricing', { title: 'Pricing — Chaseless', description: 'Start with a $49 pilot. Upgrade only if it saves you time. Monthly plans from $39, cancel any time.' });
 export const dynamic = 'force-dynamic';
 export default function PricingPage() {
   const forecast = flagOn('forecast'), digest = flagOn('digest');

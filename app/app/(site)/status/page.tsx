@@ -1,7 +1,8 @@
+import { withSeo } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { MdPage } from '@/components/site/md-page';
 import md from '@/components/site/content/status';
-export const metadata: Metadata = { title: 'Status — Chaseless', description: 'Service status for Chaseless. Live monitoring is not set up yet; how to report a problem.', alternates: { canonical: '/status' } };
+export const metadata = withSeo('/status', { title: 'Status — Chaseless', description: 'Service status for Chaseless. Live monitoring is not set up yet; how to report a problem.', alternates: { canonical: '/status' } });
 // Honest note, no uptime figures: there is no monitoring yet (ops/site-content/status.md).
 export default function StatusPage() {
   return <MdPage eyebrow="Status" md={md} aside={

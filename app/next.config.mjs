@@ -17,6 +17,8 @@ export default (phase) => {
   return {
     serverExternalPackages: ['better-sqlite3'],
     poweredByHeader: false,
+    // Always put metadata (title, description, canonical, OG) in <head>, not streamed, so crawlers and Lighthouse see it.
+    htmlLimitedBots: /.*/,
     outputFileTracingIncludes: { '/**': ['./content/legal/*.md', './seed/*.csv'] },
     distDir: process.env.NEXT_DIST_DIR || '.next',
     experimental: { serverActions: { allowedOrigins: allowed } },

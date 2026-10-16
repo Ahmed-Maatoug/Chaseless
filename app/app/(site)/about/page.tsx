@@ -1,7 +1,8 @@
+import { withSeo } from '@/lib/seo';
 import Link from 'next/link';
 import { Page, Section } from '@/components/site/page-kit';
 // Copy: /workspace/startup/growth/page-copy.md (Growth draft, pending the user's approval).
-export const metadata = { title: 'About — Chaseless', description: 'Chaseless is invoice-reminder software for small agencies, consultancies and trades, run by Ahmed Maatoug from Sousse, Tunisia.' };
+export const metadata = withSeo('/about', { title: 'About — Chaseless', description: 'Chaseless is invoice-reminder software for small agencies, consultancies and trades, run by Ahmed Maatoug from Sousse, Tunisia.' });
 export default function AboutPage() {
   return (
     <Page eyebrow="About" title="Built for small firms who'd rather not chase">

@@ -1,12 +1,13 @@
+import { withSeo } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { Page, Section } from '@/components/site/page-kit';
 import { BookForm } from './book-form';
 // Bullets drawn only from /workspace/startup/sales/demo-script.md.
-export const metadata: Metadata = {
+export const metadata = withSeo('/book', {
   title: 'Book a demo — Chaseless',
   description: 'Book a 15-minute Chaseless demo: see how overdue invoices are drafted, approved and tracked, with you in control of every reminder.',
   alternates: { canonical: '/book' },
-};
+});
 const SEE = [
   'Importing a CSV of your invoices (debtor, email, invoice no., amount, currency, due date).',
   'A dashboard that shows key numbers per currency (GBP, USD, EUR), with no mixing.',

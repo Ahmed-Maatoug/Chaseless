@@ -1,8 +1,9 @@
+import { withSeo } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Page, Section, QA } from '@/components/site/page-kit';
 import { faqV2 } from '@/components/site/copy-v2';
-export const metadata: Metadata = { title: 'FAQ — Chaseless', description: 'Answers about approvals, data, AI, the $49 pilot, cancelling and support.', alternates: { canonical: '/faq' } };
+export const metadata = withSeo('/faq', { title: 'FAQ — Chaseless', description: 'Answers about approvals, data, AI, the $49 pilot, cancelling and support.', alternates: { canonical: '/faq' } });
 export default function FaqPage() {
   return (
     <Page eyebrow="FAQ" title="Questions, answered" sub={<>Can&apos;t find it here? Read the <Link className="text-link underline underline-offset-4" href="/docs">docs</Link> or <Link className="text-link underline underline-offset-4" href="/contact">contact us</Link>.</>}>
