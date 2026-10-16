@@ -13,13 +13,13 @@ The only live deployment is a free, self-resetting public **demo** hosted on Ver
 
 | Service | Purpose | Data processed | Source | Status | Location / transfer mechanism |
 |---|---|---|---|---|---|
-| **Google (Gemini API**, `generativelanguage.googleapis.com`) | AI assist (copilot answers) | **Planned, not in use.** No data is sent today. AI assist will come with paid plans; it's off and unavailable today. | `lib/llm.mjs`, `app/AI-PROVIDERS.md` | **Planned, not in use.** When AI assist launches on paid plans it will be opt-in, with email address and phone number masking; we will update this list and notify customers first | n/a while not in use |
-| Groq (`api.groq.com`) | Alternative AI provider | **Planned, not in use.** No data is sent | `lib/llm.mjs` | **Planned, not in use.** Not approved | n/a |
+| **Google (Gemini API**, `generativelanguage.googleapis.com`) | AI assist (copilot answers) | **Planned, not in use.** No data is sent today. AI assist will come with paid plans; it's off and unavailable today. | App code | **Planned, not in use.** When AI assist launches on paid plans it will be opt-in, with email address and phone number masking; we will update this list and notify customers first | n/a while not in use |
+| Groq (`api.groq.com`) | Alternative AI provider | **Planned, not in use.** No data is sent | App code | **Planned, not in use.** Not approved | n/a |
 | **Vercel** | Hosting the demo | Demo data only (fake seed data, the env-defined demo login, request logs) | Hosting configuration | **Demo hosting: Vercel, Frankfurt (EU).** Production hosting plan not yet confirmed | Hosting region: **Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU).** |
 | Database provider (production) | Storing account, invoice, reminder, opt-out and event data | All customer and account data | Demo uses a temporary SQLite file in Vercel's `/tmp`. Production database not yet chosen | not yet confirmed | not yet confirmed |
 | Email sending provider | Delivering approved reminders from the customer's domain; bounce/complaint reporting | Recipient email, debtor name, reminder subject and body, delivery events | Spec ("tell email provider up front…", "free-tier cap"); provider not named | not yet confirmed – provider not chosen; demo uses the fake outbox | not yet confirmed |
-| OpenAI Realtime **or** ElevenLabs (paid voice) | Cloud voice for copilot commands and spoken replies | Customer's voice audio; spoken invoice and debtor details | `copilot-spec.md` ("Needs the user": approve any paid voice provider) | not yet confirmed – would be another subprocessor; out of scope for v1.1 unless approved. Not in the code: no OpenAI or ElevenLabs path exists | not yet confirmed |
-| Browser vendor's cloud speech service | Speech recognition in the browser | Customer's voice audio | `copilot-spec.md`, `components/copilot/use-voice.ts` | **not yet confirmed / not used by default.** Browser speech recognition sends audio to a cloud service unless it runs on the device. The code uses `SpeechRecognition` only with `processLocally=true` and hides the mic otherwise, so no cloud speech is used | n/a while on-device only |
+| OpenAI Realtime **or** ElevenLabs (paid voice) | Cloud voice for copilot commands and spoken replies | Customer's voice audio; spoken invoice and debtor details | Product spec (needs the owner's approval) | not yet confirmed – would be another subprocessor; out of scope for v1.1 unless approved. Not in the code: no OpenAI or ElevenLabs path exists | not yet confirmed |
+| Browser vendor's cloud speech service | Speech recognition in the browser | Customer's voice audio | Product spec and app code | **not yet confirmed / not used by default.** Browser speech recognition sends audio to a cloud service unless it runs on the device. The code uses `SpeechRecognition` only with `processLocally=true` and hides the mic otherwise, so no cloud speech is used | n/a while on-device only |
 | Paddle | Checkout, payment, invoicing, VAT/sales tax as merchant of record | Purchaser name, email, billing address, payment details, plan | Chief / spec ("Paddle or Lemon Squeezy") | **not yet confirmed – likely choice, not confirmed** | not yet confirmed. Counsel: as merchant of record it may be an independent controller rather than a subprocessor |
 | Lemon Squeezy | Backup option for the same payment role | As above | Chief / spec | **not yet confirmed – backup option, not confirmed** | not yet confirmed. Same note as Paddle |
 
@@ -36,7 +36,7 @@ The only live deployment is a free, self-resetting public **demo** hosted on Ver
 
 ## Not subprocessors
 
-- **OpenAI:** removed and not used. There is no OpenAI code path, and `api.openai.com` appears nowhere in the app code (`app/AI-PROVIDERS.md`, test `qa5.test.mjs`).
+- **OpenAI:** removed and not used. There is no OpenAI code path, and `api.openai.com` appears nowhere in the app code.
 - **esm.run (and other CDNs: unpkg, jsdelivr, cdnjs, skypack):** not used. The on-device WebLLM library is installed from npm (pinned version) and bundled into our own app, so it loads from our own domain. The browser's Content-Security-Policy only allows our own origin.
 - **WebLLM "privacy mode":** runs entirely in the user's browser. No data goes to any AI host. Off by default, and the model files aren't shipped yet.
 
