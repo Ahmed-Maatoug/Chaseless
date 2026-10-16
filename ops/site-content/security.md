@@ -14,9 +14,8 @@ Chaseless is an early-stage product. This page lists only measures that are actu
 |---|---|---|
 | `sid` | Keeps you signed in | 7 days |
 | `cq` | Counts AI assist uses on the public demo (signed) | 2 days |
-| `owner` | Internal: lets the site owner bypass the demo AI limit | 30 days |
 
-All three are HTTP-only. We don't use analytics or advertising cookies.
+Both are HTTP-only. We don't use analytics or advertising cookies.
 
 ## Browser protections
 
