@@ -70,8 +70,17 @@ export function makeProvider({ fetchImpl = globalThis.fetch } = {}) {
 
 /** Copilot LLM gate: COPILOT_LLM_ENABLED=1 (server) AND the client's own opt-in AND a configured provider.
  * Otherwise null → rules only, and no invoice data leaves the server. */
+/** HARD GUARD: free-tier providers may use prompts to improve their products, so the LLM is only ever called for the
+ * seeded demo account (email === DEMO_EMAIL, fake data) unless LLM_PAID_TIER=1. Real accounts always get rules, even if opted in. */
+export function llmAccountAllowed(db, clientId) {
+  if (process.env.LLM_PAID_TIER === '1') return true;
+  const demo = String(process.env.DEMO_EMAIL || '').trim().toLowerCase();
+  if (!demo) return false;
+  try { return String(db.prepare('SELECT email FROM users WHERE id=?').get(clientId)?.email || '').toLowerCase() === demo; } catch { return false; }
+}
 export function copilotLlmAllowed(db, clientId) {
   if (process.env.COPILOT_LLM_ENABLED !== '1') return false;
+  if (!llmAccountAllowed(db, clientId)) return false;
   try { return !!db.prepare('SELECT copilot_llm_opt_in FROM users WHERE id=?').get(clientId)?.copilot_llm_opt_in; } catch { return false; }
 }
 export function copilotProvider(db, clientId, opts = {}) { return copilotLlmAllowed(db, clientId) ? makeProvider(opts) : null; }

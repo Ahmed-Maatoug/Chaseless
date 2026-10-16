@@ -3,7 +3,7 @@ import { RESTING_LINE } from './aiquota.mjs';
 // There is deliberately NO send/approve/mark-paid/delete tool. Approval gating stays in core.approveBatch.
 import { iso, daysBetween, STAGES, MIN_GAP_DAYS, lastSentToDebtor, isBusinessHours, isSuppressed, logEvent, templateDraft } from './core.mjs';
 import { getTodayCards } from './priorities.mjs';
-import { copilotProvider } from './llm.mjs';
+import { copilotProvider, llmAccountAllowed } from './llm.mjs';
 import crypto from 'node:crypto';
 
 const money = (c, n) => `${c} ${Number(n).toFixed(2)}`;
@@ -191,7 +191,8 @@ export async function askCopilot(db, clientId, message, opts = {}) {
   const today = iso(opts.today || Date.now()); const now = opts.now || new Date().toISOString();
   const text = String(message || '').slice(0, 500);
   const mode = opts.mode === 'voice' ? 'voice' : 'typed';
-  const provider = opts.provider !== undefined ? opts.provider : copilotProvider(db, clientId);
+  // Hard guard applies even to an injected provider: non-demo accounts never reach an LLM unless LLM_PAID_TIER=1.
+  const provider = !llmAccountAllowed(db, clientId) ? null : opts.provider !== undefined ? opts.provider : copilotProvider(db, clientId);
   // opts.allowLlm === false: demo budget used up. A provider 429 (quota) also falls back politely.
   let resting = !!provider && opts.allowLlm === false;
   if (provider && !resting) {

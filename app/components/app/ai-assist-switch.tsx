@@ -16,6 +16,6 @@ export function AiAssistSwitch({ available, initial }: { available: boolean; ini
       className={cn('relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', on ? 'bg-primary' : 'bg-muted', available ? 'cursor-pointer' : 'cursor-not-allowed opacity-60')}>
       <span aria-hidden className={cn('size-4 rounded-full bg-background shadow transition-transform', on ? 'translate-x-4' : 'translate-x-0.5')} /></button>
     <label htmlFor="ai-draft-switch" className="text-sm font-medium">Use AI to answer questions in Chase</label>
-    {!available && <span id="ai-draft-soon" className="ml-auto rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">Coming soon</span>}
+    {!available && <span id="ai-draft-soon" className="ml-auto rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">Needs a paid plan</span>}
   </div>);
 }

@@ -1,5 +1,7 @@
 // QA round 5 fixes: draft confirm step, no overwrite of edited drafts, prompt injection via invoice data,
 // LLM opt-in (no fetch without both switches), /500 build guard, pinned WebLLM, key-repeat push-to-talk.
+// These suites exercise the LLM path with ordinary test accounts; the demo-only guard is covered in scripts/llm-guard.test.mjs.
+process.env.LLM_PAID_TIER = '1';
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);

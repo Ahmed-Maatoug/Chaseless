@@ -31,6 +31,7 @@ export function CopilotPanel({ voiceEnabled = false, llmAvailable = false, llmOp
     <section aria-labelledby="copilot-h" data-copilot>
       <h2 id="copilot-h">Ask Chase</h2>
       <p><small>Answers come from your own invoices. Chase never sends anything: you approve every reminder.</small></p>
+      {!llmAvailable && <p data-ai-unavailable><label><input type="checkbox" checked={false} disabled aria-describedby="ai-unavail-desc" /> Use AI answers</label> <small id="ai-unavail-desc">AI answers need a paid plan and aren&apos;t available yet. Chase answers from built-in rules, and nothing leaves Chaseless.</small></p>}
       {llmAvailable && <label><input type="checkbox" checked={optIn} onChange={(e) => toggleOptIn(e.target.checked)} /> Use AI answers (sends your question and the relevant invoice data to our AI provider). Off: built-in answers only, nothing leaves Chaseless.</label>}
       <div role="log" aria-live="polite" aria-busy={busy} data-copilot-log>
         {turns.map((t, i) => (<div key={i} data-turn>
