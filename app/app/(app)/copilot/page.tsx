@@ -3,6 +3,7 @@ import { db, requireUser, today } from '@/lib/server';
 import { isEnabled } from '@/lib/flags.mjs';
 import { getTodayCards } from '@/lib/priorities.mjs';
 import { logEvent } from '@/lib/core.mjs';
+import { llmAccountAllowed } from '@/lib/llm.mjs';
 import { notFound } from 'next/navigation';
 import { CopilotPanel, TodayCardsLive } from '@/components/copilot/copilot-panel';
 // Minimal page (Engineer). Designer owns visual design.
@@ -15,6 +16,6 @@ export default async function Page() {
   return (<div className="legacy">
     <h1>Copilot</h1>
     {pri && <section aria-labelledby="today-h"><h2 id="today-h">Here&apos;s who to nudge today</h2><TodayCardsLive initial={cards} /></section>}
-    {copilot && <CopilotPanel voiceEnabled={isEnabled('voice', db)} llmAvailable={process.env.COPILOT_LLM_ENABLED === '1'} llmOptIn={!!u.copilot_llm_opt_in} />}
+    {copilot && <CopilotPanel voiceEnabled={isEnabled('voice', db)} llmAvailable={process.env.COPILOT_LLM_ENABLED === '1' && llmAccountAllowed(db, u.id)} llmOptIn={!!u.copilot_llm_opt_in} />}
   </div>);
 }

@@ -14,6 +14,10 @@ Audit method: grep across `lib/ app/ components/ scripts/ next.config.mjs` for `
 | **Voice** (on device) | `components/copilot/use-voice.ts:12` | flag `voice` | **OFF** on code default | Nothing: `SpeechRecognition` is used only with `processLocally=true`, and the mic is hidden otherwise. TTS uses the browser's `speechSynthesis`. | n/a |
 
 
+## Current production state (2026-10-16, 19:xx Tunis)
+
+**`COPILOT_LLM_ENABLED=0` in Vercel production: no AI provider is called for anyone, including the demo account.** Reason: Gemini API Additional Terms: "You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom." Our key is unpaid. The banner reads "Sample data, AI off"; /copilot and /settings show the AI switch disabled ("needs a paid plan"); `POST /api/copilot/settings` refuses `llmOptIn: true` with 403 while AI is unavailable for the account.
+
 ## Hard guard: demo account only (added 2026-10-16)
 
 **The LLM is only ever called for the seeded demo account** (the user whose email equals `DEMO_EMAIL`; fake seed data only), unless `LLM_PAID_TIER=1` is set. **`LLM_PAID_TIER` is not set today.** Real accounts always get the rules engine, even if they opted in and every other switch is on.

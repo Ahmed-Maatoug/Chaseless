@@ -44,3 +44,11 @@ test('guard: paid tier still respects the opt-in and the server switch', () => w
   const { db, real } = setup(); L.setCopilotLlmOptIn(db, real, false); assert.equal(L.copilotLlmAllowed(db, real), false);
   L.setCopilotLlmOptIn(db, real, true); process.env.COPILOT_LLM_ENABLED = '0'; assert.equal(L.copilotLlmAllowed(db, real), false);
 }));
+test('COPILOT_LLM_ENABLED=0: even the demo account gets rules, no provider call, no resting line', () => withEnv({ ...ENV, COPILOT_LLM_ENABLED: '0' }, async () => {
+  const { db, demo } = setup(); let fetched = 0; const realFetch = globalThis.fetch; globalThis.fetch = async () => { fetched++; throw new Error('no network'); };
+  try {
+    assert.equal(L.copilotProvider(db, demo), null);
+    const r = await K.askCopilot(db, demo, 'who owes me money?');
+    assert.equal(r.engine, 'rules'); assert.ok(!r.resting); assert.ok(!/resting/i.test(r.reply)); assert.equal(fetched, 0);
+  } finally { globalThis.fetch = realFetch; }
+}));
