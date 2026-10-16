@@ -36,7 +36,7 @@ Covers `privacy-policy.md`, `terms.md`, `dpa.md` and `subprocessors.md`. All dra
 | Liability cap | 12 months' fees (existing draft value) + statutory carve-out sentence | terms 10 |
 | CCPA verification | confirm from the email linked to the account/data | privacy 10 |
 
-Facts from the code (15–16 Oct 2026): `events` table has no IP column; IPs are only held in memory for rate limits; app logs are errors/alerts only; cookies are `sid` (7 days), `cq` (demo AI counter, 2 days), `owner` (founder only); no analytics cookies or local storage; no app email sending; no payment provider; Gemini free tier on the demo only with fake data.
+Facts from the code (15–16 Oct 2026): `events` table has no IP column; IPs are only held in memory for rate limits; app logs are errors/alerts only; cookies are `sid` (7 days), `cq` (demo AI counter, 2 days), `owner` (founder only); no analytics cookies or local storage; no app email sending; no payment provider; AI assist is locked off for everyone (COPILOT_LLM_ENABLED=0 in production since 16 Oct 2026, no outbound AI calls verified by QA); Gemini is planned for paid plans only.
 
 ## Original notes moved out of the public text (word for word)
 
@@ -50,7 +50,7 @@ Facts from the code (15–16 Oct 2026): `events` table has no IP column; IPs are
 - privacy-policy.md §4 (Waitlist updates): [CONFIRM consent wording on form]
 - privacy-policy.md §4 (Measure and improve): [LIA TO BE DOCUMENTED]
 - privacy-policy.md §5: [CONFIRM COOKIE AND STORAGE LIST AT LAUNCH]
-- privacy-policy.md §6A (Gemini free tier): [LAWYER FLAG: no real customer data may go through the free tier before legal sign-off; move to a paid tier once customers are paying, and confirm Google's data-use terms, processing location and transfer mechanism.]
+- privacy-policy.md §6A (AI assist): [LAWYER FLAG: AI is off today. Before enabling Gemini on paid plans, confirm Google's paid-tier data processing terms, processing location and transfer mechanism, and the customer notice wording.]
 - privacy-policy.md §7 (Hosting): [TBD – LAWYER TO CONFIRM]
 - privacy-policy.md §7 (Staff access from Tunisia): [LAWYER TO CONFIRM: Tunisia's status under UK adequacy regulations ("data bridges").]
 - privacy-policy.md §7 (Staff access from Tunisia): [LAWYER TO CONFIRM transfer mechanism, module(s), and whether the Tunisian entity or individuals are employees, contractors or a separate legal entity: [TUNISIA STAFF ENTITY / ENGAGEMENT TYPE].]
@@ -74,6 +74,6 @@ Facts from the code (15–16 Oct 2026): `events` table has no IP column; IPs are
 - dpa.md §9.2(c): Pilot ends. [LAWYER TO CONFIRM]
 - dpa.md §10.4: [LAWYER TO CONFIRM: lawful basis, whether hashed addresses are still personal data (pseudonymised), retention period and scope. NOT YET IN CODE as of 15 Oct 2026: `deleteAccount` currently deletes opt-outs; engineer to build before launch.]
 - dpa.md §12: [COUNSEL TO CONFIRM CCPA APPLICABILITY]
-- subprocessors.md §Google (Gemini API) row: [LAWYER FLAG: no real customer data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying.]
+- subprocessors.md §Google (Gemini API) row: [LAWYER FLAG: planned, not in use. Confirm Google's paid-tier DPA, location and SCC / UK Addendum position before it goes live.]
 - dpa.md §11: [COUNSEL TO CONFIRM]
 - subprocessors.md (Google row, also Tunisia row says "lawyer to confirm" in plain text): kept as written.
