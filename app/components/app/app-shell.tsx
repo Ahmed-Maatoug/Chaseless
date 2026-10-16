@@ -113,7 +113,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
             </button>
           </div>
         </header>
-        <main id="main" className={cn('mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8', !MODERN.some(m => path === m || path.startsWith(m + '/')) && path !== '/copilot' && 'legacy')}>{path === '/copilot' ? <CopilotHome cards={cards} chat={flags.copilot} onOpen={() => setCopilot(true)} onNavigate={(h) => router.push(h)} /> : children}</main>
+        <main id="main" className={cn('mx-auto min-w-0 max-w-[1200px] [&_.grid>*]:min-w-0 px-4 py-6 sm:px-6 sm:py-8', !MODERN.some(m => path === m || path.startsWith(m + '/')) && path !== '/copilot' && 'legacy')}>{path === '/copilot' ? <CopilotHome cards={cards} chat={flags.copilot} onOpen={() => setCopilot(true)} onNavigate={(h) => router.push(h)} /> : children}</main>
       </div>
 
       {/* ⌘K command palette */}

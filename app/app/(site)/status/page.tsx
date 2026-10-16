@@ -1,4 +1,4 @@
-import { withSeo } from '@/lib/seo';
+import { withSeo } from '@/components/site/seo';
 import type { Metadata } from 'next';
 import { MdPage } from '@/components/site/md-page';
 import md from '@/components/site/content/status';

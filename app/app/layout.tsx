@@ -1,6 +1,7 @@
 import './globals.css';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { OG_IMAGE, TW_IMAGE } from '@/components/site/seo';
 import { Providers } from '@/components/theme';
 import { PreviewBanner } from '@/components/preview-banner';
 export const dynamic = 'force-dynamic';
@@ -8,8 +9,8 @@ export const metadata = {
   metadataBase: new URL(process.env.BASE_URL || 'http://localhost:3000'),
   title: 'Chaseless: polite invoice reminders you approve',
   applicationName: 'Chaseless',
-  openGraph: { siteName: 'Chaseless', type: 'website', title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' },
-  twitter: { card: 'summary_large_image', title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' },
+  openGraph: { images: [OG_IMAGE], siteName: 'Chaseless', type: 'website', title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' },
+  twitter: { images: [TW_IMAGE], card: 'summary_large_image', title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' },
   description: 'Chaseless drafts polite, escalating payment reminders under your brand. You approve every one before it goes out.',
 };
 export const viewport = { themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#09090b' }, { media: '(prefers-color-scheme: light)', color: '#fafafa' }] };

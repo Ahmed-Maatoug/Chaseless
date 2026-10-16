@@ -1,4 +1,4 @@
-import { withSeo } from '@/lib/seo';
+import { withSeo } from '@/components/site/seo';
 import { db, currentUser } from '@/lib/server';
 import Link from 'next/link';
 import { headers } from 'next/headers';

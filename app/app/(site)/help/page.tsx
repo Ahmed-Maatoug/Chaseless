@@ -1,4 +1,4 @@
-import { withSeo } from '@/lib/seo';
+import { withSeo } from '@/components/site/seo';
 import Link from 'next/link';
 import { Page, Section, QA } from '@/components/site/page-kit';
 import { flagOn } from '@/components/app/data';

@@ -1,4 +1,4 @@
-import { withSeo } from '@/lib/seo';
+import { withSeo } from '@/components/site/seo';
 import { limited, sessionCookieOptions, db } from '@/lib/server';
 import { checkPw, createSession } from '@/lib/core.mjs';
 import { cookies } from 'next/headers';

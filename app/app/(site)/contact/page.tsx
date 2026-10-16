@@ -1,4 +1,4 @@
-import { withSeo } from '@/lib/seo';
+import { withSeo } from '@/components/site/seo';
 import Link from 'next/link';
 import { Page, Section } from '@/components/site/page-kit';
 import { buttonVariants } from '@/components/ui/button';

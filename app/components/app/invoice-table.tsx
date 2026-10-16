@@ -60,7 +60,7 @@ export function InvoiceTable({ rows, plan, mark, compact }: { rows: Row[]; plan:
           <input id="inv-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search invoices…" className="h-8 w-full rounded-md border border-input bg-card pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring" />
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+      <div role="region" tabIndex={0} aria-label="Invoices table (scrolls sideways)" className="relative max-w-full overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[720px] text-sm">
           <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
             <th scope="col" className="px-4 py-2.5 font-medium">Client</th><th scope="col" className="px-4 py-2.5 font-medium">Invoice</th>
