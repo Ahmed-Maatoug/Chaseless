@@ -4,7 +4,7 @@ import { BookForm } from './book-form';
 // Bullets drawn only from /workspace/startup/sales/demo-script.md.
 export const metadata: Metadata = {
   title: 'Book a demo — Chaseless',
-  description: 'Book a 20-minute Chaseless demo: see how overdue invoices are drafted, approved and tracked, with you in control of every reminder.',
+  description: 'Book a 15-minute Chaseless demo: see how overdue invoices are drafted, approved and tracked, with you in control of every reminder.',
   alternates: { canonical: '/book' },
 };
 const SEE = [
@@ -18,7 +18,7 @@ const SEE = [
 ];
 export default function BookPage() {
   return (
-    <Page eyebrow="Book a demo" title="See Chaseless in a 20-minute demo" sub="A short walkthrough on the live app, with time for your questions. Tell us a few times that suit you and we’ll confirm by email.">
+    <Page eyebrow="Book a demo" title="See Chaseless in a 15-minute demo" sub="A short walkthrough on the live app, with time for your questions. Tell us a few times that suit you and we’ll confirm by email.">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <Section id="see" title="What you’ll see">
           <ul>{SEE.map((s) => <li key={s}>{s}</li>)}</ul>

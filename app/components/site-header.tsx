@@ -25,6 +25,7 @@ export function SiteHeader({ signedIn, tone }: { signedIn?: boolean; tone?: 'dar
         <a className={`${link} hidden md:inline-flex`} href="/#product">Product</a>
         <a className={`${link} hidden md:inline-flex`} href="/#how">How it works</a>
         <a className={`${link} hidden md:inline-flex`} href="/pricing">Pricing</a>
+        <a className={`${link} hidden md:inline-flex`} href="/docs">Docs</a>
         <a className={`${link} hidden md:inline-flex`} href="/help">Help</a>
         {tone !== 'dark' && <ThemeToggle className="mx-1" />}
         {signedIn ? <Link className={buttonVariants({ size: 'sm' })} href="/dashboard">Open app</Link> : (<>
@@ -36,19 +37,24 @@ export function SiteHeader({ signedIn, tone }: { signedIn?: boolean; tone?: 'dar
 }
 
 export function SiteFooter() {
-  const l = 'text-muted-foreground hover:text-foreground underline-offset-4 hover:underline';
+  const l = 'text-muted-foreground no-underline hover:text-foreground underline-offset-4 hover:underline';
+  const cols: [string, [string, string][]][] = [
+    ['Product', [['/#how', 'How it works'], ['/pricing', 'Pricing'], ['/book', 'Book a demo'], ['/signup', 'Sign up'], ['/login', 'Log in']]],
+    ['Resources', [['/docs', 'Docs'], ['/help', 'Help center'], ['/faq', 'FAQ'], ['/status', 'Status']]],
+    ['Company', [['/about', 'About'], ['/contact', 'Contact'], ['/security', 'Security']]],
+    ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/dpa', 'DPA'], ['/subprocessors', 'Subprocessors']]],
+  ];
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:px-6">
-        <Logo />
-        <p className="text-muted-foreground sm:ml-4">Polite payment reminders for B2B invoices. Not a collection agency.</p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-5 sm:ml-auto">
-          <Link className={l} href="/pricing">Pricing</Link><Link className={l} href="/about">About</Link>
-          <Link className={l} href="/help">Help</Link><Link className={l} href="/contact">Contact</Link>
-          <Link className={l} href="/privacy">Privacy</Link><Link className={l} href="/terms">Terms</Link>
-          <Link className={l} href="/dpa">DPA</Link><Link className={l} href="/subprocessors">Subprocessors</Link>
-        </nav>
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 text-sm sm:px-6 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="max-w-xs"><Logo /><p className="mt-4 leading-relaxed text-muted-foreground">Polite payment reminders for B2B invoices. Not a collection agency.</p></div>
+        {cols.map(([h, links]) => (
+          <nav key={h} aria-label={h}>
+            <h2 className="text-xs font-medium uppercase tracking-[0.16em] text-foreground">{h}</h2>
+            <ul className="mt-4 space-y-2.5">{links.map(([href, t]) => <li key={href}><Link className={l} href={href}>{t}</Link></li>)}</ul>
+          </nav>))}
       </div>
+      <div className="border-t border-border"><p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted-foreground sm:px-6">© 2026 Chaseless, operated by Ahmed Maatoug, Sousse, Tunisia.</p></div>
     </footer>
   );
 }

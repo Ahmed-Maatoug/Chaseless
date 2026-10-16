@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Page, Section } from '@/components/site/page-kit';
 // Copy: /workspace/startup/growth/page-copy.md (Growth draft, pending the user's approval).
-export const metadata = { title: 'About — Chaseless' };
+export const metadata = { title: 'About — Chaseless', description: 'Chaseless is invoice-reminder software for small agencies, consultancies and trades, run by Ahmed Maatoug from Sousse, Tunisia.' };
 export default function AboutPage() {
   return (
     <Page eyebrow="About" title="Built for small firms who'd rather not chase">
@@ -11,6 +11,10 @@ export default function AboutPage() {
       <Section id="founder" title="Founder">
         <p><strong>Ahmed Maatoug</strong>, founder of Chaseless.</p>
         <p className="mt-2">Ahmed Maatoug started Chaseless to help small agencies and consultancies get paid on time, with follow-ups designed to protect client relationships.</p>
+        <p>Chaseless is run by Ahmed Maatoug from Sousse, Tunisia. Questions go straight to him at <a href="mailto:thunderlock3@gmail.com">thunderlock3@gmail.com</a>.</p>
+      </Section>
+      <Section id="how" title="How we work">
+        <ul><li>You approve every send.</li><li>No tracking cookies.</li><li>EU hosting (Vercel, Frankfurt).</li><li>AI is off unless you turn it on.</li></ul>
       </Section>
       <Section id="contact" title="Get in touch">
         <p>See the <Link href="/contact">contact page</Link>.</p>

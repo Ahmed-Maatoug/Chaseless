@@ -1,3 +1,5 @@
+> **SUPERSEDED.** Use growth/outreach-drafts.md (first emails) and sales/followups.md (day 3 and day 7). Kept for reference only.
+
 # Chaseless — 3-step cold outreach sequence (DRAFT, not approved, nothing sent)
 Source: /workspace/startup/prob01-spec.md (v1.1). No separate v1.1 copy file found; copy below uses only spec facts. Unknowns marked TBD.
 Needs user approval before any use (spec checklist: "User: approve domain and every outreach message").

@@ -9,9 +9,10 @@ import { Reveal } from '@/components/reveal';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { waitlistDisabled, publicDemoLogin } from '@/lib/preview';
 import { tryDemo } from '@/lib/demo-login';
+import { heroV2, proofV2, faqV2, finalCtaV2, metaV2 } from '@/components/site/copy-v2';
 import { ProductMockup } from '@/components/marketing/product-mockup';
 // Meta description: /workspace/startup/growth/page-copy.md (N4).
-export const metadata = { description: 'Chaseless is invoice-reminder software for small agencies and consultancies. It drafts polite follow-ups, and you approve every one before it goes out.' };
+export const metadata = { title: { absolute: 'Chaseless: polite invoice reminders you approve' }, openGraph: { title: 'Chaseless', description: 'Get paid on time without the awkward chasing.' }, description: 'Chaseless is invoice-reminder software for small agencies and consultancies. It drafts polite follow-ups, and you approve every one before it goes out.' };
 import { ArrowRight, Check, ShieldCheck, PenLine, BadgeCheck, LayoutDashboard, ChevronDown, Briefcase, Lightbulb, Wrench, Clock, Ban, MailCheck } from 'lucide-react';
 
 async function joinWaitlist(fd: FormData) {
@@ -59,12 +60,13 @@ export default async function Home(props: any) {
         <div className="mx-auto max-w-4xl text-center">
           <a href="#how" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pr-3 pl-1 text-xs text-zinc-300 no-underline backdrop-blur transition-colors hover:border-white/20">
             <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 font-medium text-indigo-200">B2B only</span>For agencies, consultancies &amp; trades<ArrowRight aria-hidden className="size-3" /></a>
-          <h1 id="hero-title" className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-5xl font-semibold tracking-[-0.04em] text-balance text-transparent sm:text-7xl sm:leading-[1.02]">{hero.h1}</h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-zinc-300">{hero.sub}</p>
+          <h1 id="hero-title" className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-5xl font-semibold tracking-[-0.04em] text-balance text-transparent sm:text-7xl sm:leading-[1.02]">{heroV2.h1}</h1>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-zinc-300">{heroV2.sub}</p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a className={buttonVariants({ size: 'lg', variant: 'white' })} href="/contact?plan=pilot">{hero.ctaPrimary}<ArrowRight aria-hidden /></a>
-            {publicDemoLogin() && <form action={tryDemo}><button className={buttonVariants({ size: 'lg', variant: 'ghost', className: 'text-zinc-200 hover:bg-white/10 hover:text-white' })}>Try the demo</button></form>}
-            <a className={buttonVariants({ size: 'lg', variant: 'ghost', className: 'text-zinc-200 hover:bg-white/10 hover:text-white' })} href="#how">{hero.ctaSecondary}</a>
+            {publicDemoLogin() ? <form action={tryDemo}><button className={buttonVariants({ size: 'lg', variant: 'white' })}>Try the live demo<ArrowRight aria-hidden /></button></form>
+              : <a className={buttonVariants({ size: 'lg', variant: 'white' })} href="/demo">Try the live demo<ArrowRight aria-hidden /></a>}
+            <a className={buttonVariants({ size: 'lg', variant: 'outline', className: 'border-white/15 bg-transparent text-zinc-100 hover:bg-white/10 hover:text-white' })} href="/book">Book a demo</a>
+            <a className={buttonVariants({ size: 'lg', variant: 'ghost', className: 'text-zinc-200 hover:bg-white/10 hover:text-white' })} href="/pricing">See pricing</a>
           </div>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-300">
             {['You approve every email', 'Max 1 email per client / 5 days', 'Business hours only'].map(t => (
@@ -74,12 +76,12 @@ export default async function Home(props: any) {
         <div id="product" className="mt-16 scroll-mt-20 sm:mt-20"><ProductMockup /></div>
       </section>
 
-      {/* Trust strip — placeholder, no logos or testimonials */}
-      <section aria-label="Who it's for" className="border-y border-white/10 bg-white/[0.02] px-4 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 md:flex-row md:justify-between">
-          <p className="text-sm text-zinc-400">Built for owner-led service businesses in the UK, US &amp; EU</p>
-          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-medium text-zinc-300">
-            {[[Briefcase, 'Agencies'], [Lightbulb, 'Consultancies'], [Wrench, 'Trades'], [MailCheck, 'Sends from your domain']].map(([I, t]: any) => <li key={t} className="inline-flex items-center gap-2"><I aria-hidden className="size-4 text-zinc-400" />{t}</li>)}
+      {/* Proof strip: verifiable product facts only (growth/page-copy.md, Polish sprint v2) */}
+      <section aria-labelledby="proof-title" className="border-y border-white/10 bg-white/[0.02] px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+          <h2 id="proof-title" className="text-center text-sm font-medium text-zinc-400">What you can count on</h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-3 text-sm text-zinc-200 sm:grid-cols-2 lg:grid-cols-3">
+            {proofV2.map(t => <li key={t} className="flex items-start gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-400" />{t}</li>)}
           </ul>
         </div>
       </section>
@@ -179,7 +181,7 @@ export default async function Home(props: any) {
           <Reveal><Eyebrow>FAQ</Eyebrow><H2 id="faq-title">Questions, answered.</H2>
             <p className="mt-4 text-sm text-zinc-400">Read the draft <a href="/privacy" className="text-indigo-300 underline underline-offset-4">privacy policy</a>, <a href="/terms" className="text-indigo-300 underline underline-offset-4">terms</a> and <a href="/dpa" className="text-indigo-300 underline underline-offset-4">DPA</a>.</p></Reveal>
           <div className="divide-y divide-white/10 border-y border-white/10">
-            {faq.map(f => (
+            {faqV2.map(f => (
               <details key={f.q} className="group [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-medium text-white">
                   {f.q}<ChevronDown aria-hidden className="size-5 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180" /></summary>
@@ -195,7 +197,7 @@ export default async function Home(props: any) {
           <div aria-hidden className="anim-grid pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
           <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-indigo-600/30 blur-[90px]" />
           <div className="relative">
-            <h2 id="waitlist-title" className="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">{footerCta}</h2>
+            <h2 id="waitlist-title" className="text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">{finalCtaV2}</h2>
             <p className="mx-auto mt-4 max-w-lg text-zinc-300">{waitlistDisabled() ? <>Online checkout isn’t open yet. <a href="/contact" className="text-white underline underline-offset-4">Contact us</a> to start a pilot.</> : 'Join the waitlist and we’ll let you know when checkout opens.'}</p>
             {waitlistDisabled() ? <p role="note" className="mx-auto mt-8 max-w-xl rounded-md border border-white/15 bg-white/5 p-3 text-sm text-zinc-200">The waitlist is closed on this demo. Log in with the demo account to try Chaseless.</p> : <>
             <form action={joinWaitlist} className="mx-auto mt-8 flex max-w-xl flex-col gap-2.5 sm:flex-row">

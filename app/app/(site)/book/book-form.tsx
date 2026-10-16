@@ -35,7 +35,7 @@ export function BookForm() {
     }
     const subject = `Chaseless demo request — ${d.company}`;
     const body = [
-      'Hi Ahmed,', '', 'I’d like to book a 20-minute Chaseless demo.', '',
+      'Hi Ahmed,', '', 'I’d like to book a 15-minute Chaseless demo.', '',
       `Name: ${d.name}`, `Work email: ${d.email}`, `Company: ${d.company}`,
       `Open invoices per month (rough): ${d.volume}`, `Time zone: ${d.tz}`, '',
       'Preferred times:', ...d.times.map((t, i) => `${i + 1}. ${t}`),

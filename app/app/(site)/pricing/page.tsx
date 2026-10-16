@@ -2,10 +2,9 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { Page, Section, QA, Soon } from '@/components/site/page-kit';
 import { buttonVariants } from '@/components/ui/button';
-import { pricingNote } from '@/lib/copy';
 import { flagOn } from '@/components/app/data';
 // Copy: /workspace/startup/growth/page-copy.md (Growth draft, plan split approved by Chief 2026-10-15). Checkout is off, so CTAs go to /contact.
-export const metadata = { title: 'Pricing — Chaseless' };
+export const metadata = { title: 'Pricing — Chaseless', description: 'Start with a $49 pilot. Upgrade only if it saves you time. Monthly plans from $39, cancel any time.' };
 export const dynamic = 'force-dynamic';
 export default function PricingPage() {
   const forecast = flagOn('forecast'), digest = flagOn('digest');
@@ -17,7 +16,7 @@ export default function PricingPage() {
       "Optional AI chat and voice in Chase. It's off by default; when on, your questions go to Google (Gemini)"] },
   ];
   return (
-    <Page eyebrow="Pricing" title="Simple pricing for getting paid on time" sub="Chaseless is software that drafts polite invoice reminders. You approve every one before it goes out.">
+    <Page eyebrow="Pricing" title="Simple pricing for getting paid on time" sub={<>Start with a $49 pilot. Upgrade only if it saves you time.<span className="mt-6 flex flex-wrap gap-3"><Link className={buttonVariants({ variant: 'outline', className: '!no-underline' })} href="/book">Book a demo</Link></span></>}>
       <section aria-label="Plans" className="grid gap-4 lg:grid-cols-3">
         {plans.map(p => (
           <div key={p.id} className={`flex flex-col rounded-2xl border p-6 ${p.featured ? 'border-primary/50 bg-accent/40' : 'border-border bg-card'}`}>
@@ -29,7 +28,7 @@ export default function PricingPage() {
             <Link className={buttonVariants({ className: 'mt-6 w-full !no-underline', variant: p.featured ? 'default' : 'outline' })} href={`/contact?plan=${p.id}`}>{p.cta}</Link>
           </div>))}
       </section>
-      <p className="text-sm text-muted-foreground">{pricingNote} Online checkout isn&apos;t open yet, so every plan starts with a quick email via the <Link className="text-link underline underline-offset-4" href="/contact">contact page</Link>.</p>
+      <p className="text-sm text-muted-foreground">Prices in USD. Monthly plans cancel at any time. The pilot doesn&apos;t renew. Online checkout isn&apos;t open yet, so every plan starts with a quick email via the <Link className="text-link underline underline-offset-4" href="/contact">contact page</Link>.</p>
       <Section id="faq" title="Questions">
         <QA q="Will Chaseless email my clients without asking?"><p>No. Nothing goes out until you approve it.</p></QA>
         <QA q="Can I cancel?"><p>Yes. You can cancel a monthly plan at any time, and it stays active until the end of the period you&apos;ve paid for. The Pilot is a one-off payment and doesn&apos;t renew.</p></QA>

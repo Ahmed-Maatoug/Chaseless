@@ -94,7 +94,7 @@ export function AppShell({ cards, user, flags, onboarding, children }: { user: U
 
   return (
     <div className="min-h-dvh bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-background lg:block">{Sidebar}</aside>
+      <aside className="fixed top-[var(--preview-h,0px)] bottom-0 left-0 z-30 hidden w-60 border-r border-border bg-background lg:block">{Sidebar}</aside>
       {/* Portal target for menus/popovers/confetti: a named landmark so open overlays aren't flagged by axe 'region'. */}
       <div id="overlay-root" role="region" aria-label="Menus and popovers" />
       <Dialog open={mobile} onOpenChange={setMobile}>

@@ -107,6 +107,34 @@
   .prose-legal hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
 }
 
+/* ---------- Site markdown pages (/docs, /security, /status) in the page-kit rhythm ---------- */
+@layer components {
+  .md-kit { max-width: 46rem; font-size: 15px; line-height: 1.7; color: var(--muted-foreground); }
+  .md-kit h2 { margin: 56px 0 16px; font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; color: var(--foreground); scroll-margin-top: 5rem; }
+  .md-kit h2:first-child { margin-top: 0; }
+  .md-kit h3 { margin: 32px 0 8px; font-size: 1.125rem; font-weight: 600; color: var(--foreground); }
+  .md-kit p, .md-kit ul, .md-kit ol, .md-kit pre { margin: 16px 0; }
+  .md-kit ul { list-style: disc; padding-left: 1.25rem; } .md-kit ol { list-style: decimal; padding-left: 1.25rem; }
+  .md-kit li + li { margin-top: 6px; }
+  .md-kit strong { color: var(--foreground); font-weight: 600; }
+  .md-kit a { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+  .md-kit code { background: var(--muted); color: var(--foreground); padding: 1px 5px; border-radius: 4px; font-size: .875em; }
+  .md-kit pre { overflow-x: auto; background: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .md-kit pre code { background: none; padding: 0; }
+  .md-kit .table-scroll { overflow-x: auto; margin: 20px 0; border: 1px solid var(--border); border-radius: 12px; }
+  .md-kit .table-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .md-kit table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .md-kit th { background: var(--muted); color: var(--foreground); font-weight: 500; }
+  .md-kit td, .md-kit th { border-bottom: 1px solid var(--border); padding: 10px 14px; text-align: left; }
+  .md-kit tr:last-child td { border-bottom: 0; }
+  .prose-legal { max-width: 46rem; }
+}
+
+/* ---------- Focus: one visible ring for every interactive element ---------- */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+}
+
 /* ---------- Motion (CSS only on marketing pages for performance) ---------- */
 @keyframes reveal-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes grid-pan { from { background-position: 0 0; } to { background-position: 64px 64px; } }
@@ -156,3 +184,6 @@
 .copilot-skin [data-card] button { margin-top: 8px; margin-right: 6px; font: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); cursor: pointer; }
 .copilot-skin [data-card] button:hover { filter: brightness(1.08); }
 .copilot-skin > p { font-size: 13px; color: var(--muted-foreground); }
+
+/* The preview banner sits above the app; push the fixed sidebar below it so the logo isn't covered. */
+body:has([data-preview-banner]) { --preview-h: 31px; }
