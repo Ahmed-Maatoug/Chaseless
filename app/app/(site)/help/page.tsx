@@ -78,9 +78,7 @@ export default function HelpPage() {
         {f.copilot && <><h3>AI assist (coming with paid plans)</h3>
           <p>AI assist will come with paid plans; it&apos;s off and unavailable today.</p>
           <ul>
-            <li>When on, your questions and the invoice details they mention are sent to Google (Gemini) to answer them. On Gemini&apos;s free tier, Google may use these prompts to improve its products.</li>
-            <li>Reminder emails are still written from templates. AI never sends anything.</li>
-            <li>Turn it off at any time in Settings.</li>
+            <li>Reminder emails are written from templates. AI never sends anything.</li>
           </ul>
           <p>Open the <strong>Chase copilot</strong> with ⌘J (Ctrl+J on Windows) or from the command menu.</p></>}
         <h3>Keyboard shortcuts and the command menu</h3>
