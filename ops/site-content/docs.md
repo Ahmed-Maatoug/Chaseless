@@ -50,7 +50,7 @@ An approved reminder is sent only when every rule passes. Otherwise it waits in 
 - **Business hours only:** Monday to Friday, 09:00 to 17:00 in your client's time zone.
 - **Stop rules:** marking an invoice paid, replied or promised cancels its pending reminders. Reply detection isn't automatic yet, so mark replies yourself.
 - **Opt-out:** every reminder has an opt-out link. Opted-out addresses are never emailed again, and pending reminders to them are cancelled.
-- **Send caps:** each plan has an open-invoice limit (Pilot 10, Starter 50, Growth unlimited), and sending pauses automatically if bounces go above 2% or spam complaints above 0.1% of sent reminders.
+- **Sending limits:** each plan has an open-invoice limit (Pilot 10, Starter 50, Growth unlimited), and sending pauses automatically if bounces go above 2% or spam complaints above 0.1% of sent reminders.
 
 ## AI assist (optional, off by default)
 

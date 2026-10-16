@@ -20,7 +20,7 @@ All three are HTTP-only. We don't use analytics or advertising cookies.
 
 ## Browser protections
 
-- **Content Security Policy:** the browser may load scripts and connect only to our own origin. Framing by other sites is blocked (`frame-ancestors 'none'`).
+- **Content Security Policy:** scripts load only from our own origin, and the browser connects only to our own origin. Framing by other sites is blocked (`frame-ancestors 'none'`).
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a Permissions-Policy that disables camera, geolocation, payment and USB.
 
 ## Hosting
