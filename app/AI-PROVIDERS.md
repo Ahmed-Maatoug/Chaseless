@@ -1,6 +1,6 @@
 # AI / LLM providers in Chaseless (audit 2026-10-15, ~21:45 Tunis)
 
-**Approved provider: Google Gemini only. With the default env no AI provider is called at all; once enabled (`LLM_PROVIDER=gemini` + key + `COPILOT_LLM_ENABLED=1` + client opt-in), Gemini is the only provider that is ever called.** No OpenAI path exists any more. Groq is behind its own flag, which is off. WebLLM runs on the device.
+**Approved provider: Google Gemini only. With the default env no AI provider is called at all; once enabled (`LLM_PROVIDER=gemini` + key + `COPILOT_LLM_ENABLED=1` + client opt-in + **demo account only unless `LLM_PAID_TIER=1`**, see "Hard guard" below), Gemini is the only provider that is ever called.** No OpenAI path exists any more. Groq is behind its own flag, which is off. WebLLM runs on the device.
 There is only **one** place in the code that makes an outbound AI call: `lib/llm.mjs:31` (`fetchImpl(`${cfg.base}/chat/completions`)`). Hosts are fixed: there is no base-URL override.
 Audit method: grep across `lib/ app/ components/ scripts/ next.config.mjs` for `fetch(`, `import(`, SDK names, `api.openai`, `groq`, `generativelanguage`, `esm.run`, `unpkg`, `jsdelivr`, `cdnjs` and `skypack`. Every other `fetch(` is same-origin (`/api/...`) or the e2e test against localhost. No AI SDK is installed.
 
@@ -12,6 +12,16 @@ Audit method: grep across `lib/ app/ components/ scripts/ next.config.mjs` for `
 | **Draft writing** | `lib/core.mjs:318` (`draftFor`) | n/a | template only | none (no network) | n/a |
 | **WebLLM privacy mode** (on device) | `components/copilot/use-webllm.ts:28` lazy `import('@mlc-ai/web-llm')` (npm, pinned **0.2.86**, bundled as a same-origin chunk); config `use-webllm.ts:11`; server side `localToolRun` `lib/copilot.mjs:175` via `app/api/copilot/route.ts:18` | flag `webllm` | **OFF** | Nothing to any AI host. The server returns tool data to the user's own browser, and the model runs locally (WebGPU). Weights and wasm are configured to load from **our origin** `/webllm/...`. **They are not shipped yet**, so privacy mode cannot work until they're placed in `public/webllm/`. | n/a (the user turns on privacy mode) |
 | **Voice** (on device) | `components/copilot/use-voice.ts:12` | flag `voice` | **OFF** on code default | Nothing: `SpeechRecognition` is used only with `processLocally=true`, and the mic is hidden otherwise. TTS uses the browser's `speechSynthesis`. | n/a |
+
+
+## Hard guard: demo account only (added 2026-10-16)
+
+**The LLM is only ever called for the seeded demo account** (the user whose email equals `DEMO_EMAIL`; fake seed data only), unless `LLM_PAID_TIER=1` is set. **`LLM_PAID_TIER` is not set today.** Real accounts always get the rules engine, even if they opted in and every other switch is on.
+
+- Code: `llmAccountAllowed()` in `lib/llm.mjs`, checked inside `copilotLlmAllowed()` and again in `askCopilot()` (`lib/copilot.mjs`), so it also blocks an injected provider.
+- No `DEMO_EMAIL` → nobody gets the LLM. Only the exact value `1` enables the paid tier; the opt-in and `COPILOT_LLM_ENABLED=1` are still required on top.
+- Why: on unpaid quota, Google uses prompts and responses to improve its products and human reviewers may read them (Gemini API Additional Terms, "Unpaid Services"). Set `LLM_PAID_TIER=1` only once the Gemini key belongs to a Cloud project with active billing (paid terms: prompts are not used to improve products; DPA applies).
+- Tests: `scripts/llm-guard.test.mjs` (real opted-in account never calls the provider, demo account does, no DEMO_EMAIL → none, `LLM_PAID_TIER=1` only with opt-in and server switch). Other LLM suites set `LLM_PAID_TIER=1` at the top because they use ordinary test accounts.
 
 ## Browser network policy
 Production responses send `Content-Security-Policy` (`next.config.mjs:4-8`) with `connect-src 'self'` and no third-party hosts at all. The Gemini call happens server side, so the browser never needs `generativelanguage.googleapis.com`. Scripts, workers and wasm are `'self'` only. No CDN is loaded.

@@ -1,3 +1,5 @@
+// These suites exercise the LLM path with ordinary test accounts; the demo-only guard is covered in scripts/llm-guard.test.mjs.
+process.env.LLM_PAID_TIER = '1';
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const C = await import('../lib/core.mjs'); const D = await import('../lib/demo.mjs'); const I = await import('../lib/insights.mjs');
