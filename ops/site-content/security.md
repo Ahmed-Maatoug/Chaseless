@@ -13,7 +13,7 @@ Chaseless is an early-stage product. This page lists only measures that are actu
 | Cookie | Purpose | Lifetime |
 |---|---|---|
 | `sid` | Keeps you signed in | 7 days |
-| `cq` | Counts AI assist uses on the public demo (signed) | 2 days |
+| `cq` | Counts assistant questions on the public demo (signed) | 2 days |
 
 Both are HTTP-only. We don't use analytics or advertising cookies.
 
@@ -28,7 +28,7 @@ The app is hosted on Vercel in Frankfurt, Germany (EU region `fra1`).
 
 ## AI assist
 
-AI assist is opt-in and off by default. When you turn it on, email addresses and phone numbers are masked before any text is sent to the AI provider (Google Gemini). AI never sends emails.
+AI assist will come with paid plans; it's off and unavailable today. AI never sends emails.
 
 ## Opt-outs
 

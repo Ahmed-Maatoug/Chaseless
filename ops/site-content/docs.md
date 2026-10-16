@@ -52,15 +52,15 @@ An approved reminder is sent only when every rule passes. Otherwise it waits in 
 - **Opt-out:** every reminder has an opt-out link. Opted-out addresses are never emailed again, and pending reminders to them are cancelled.
 - **Sending limits:** each plan has an open-invoice limit (Pilot 10, Starter 50, Growth unlimited), and sending pauses automatically if bounces go above 2% or spam complaints above 0.1% of sent reminders.
 
-## AI assist (optional, off by default)
+## AI assist (coming with paid plans)
 
-AI assist is off until you turn it on in **Settings → AI assist**. When it's on, your questions and the invoice details they mention are sent to Google (Gemini) to answer them. Email addresses and phone numbers are masked before anything is sent. Reminder emails are still written from templates, and AI never sends anything. You can turn it off at any time.
+AI assist will come with paid plans; it's off and unavailable today. Reminder emails are written from templates, and AI never sends anything.
 
 ## Plans
 
 - **Pilot: $49 one-off.** Up to 10 invoices over 30 days. We set it up with you. Doesn't renew.
 - **Starter: $39/month.** 1 user, up to 50 open invoices, template drafts you approve, dashboard.
-- **Growth: $99/month.** Everything in Starter plus unlimited invoices and optional AI assist (off by default).
+- **Growth: $99/month.** Everything in Starter plus unlimited invoices and AI assist when it launches with paid plans (off and unavailable today).
 
 Online checkout isn't open yet. Email [thunderlock3@gmail.com](mailto:thunderlock3@gmail.com) to start a pilot. You can cancel a monthly plan at any time, and it stays active until the end of the paid period.
 

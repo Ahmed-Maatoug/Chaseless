@@ -70,7 +70,7 @@ If we email you about Chaseless as a possible customer, this is how we handle yo
 | Create and secure your account, log you in | Account, session | Contract (Art. 6(1)(b)) |
 | Provide the Service: import invoices, draft, let you approve and send reminders, apply the safety rules | Account, customer data (as processor) | Contract; for customer data, the customer's instructions under the DPA |
 | Pilot plan: our team reviews drafts alongside you | Customer data (as processor), including debtor names, email addresses and invoice details | Customer's instructions under the DPA. Reviewing staff are based in Tunisia (see Section 7) |
-| Optional AI assist (copilot answers), only if the customer switches it on (Section 6A) | The question asked and that customer's invoice data (invoice numbers, debtor names, amounts, currencies, due dates, status, notes). No debtor email addresses; email addresses and phone numbers in notes are removed before sending | Customer's instructions under the DPA (opt-in switch in Settings, off by default) |
+| AI assist (Section 6A) | None today. AI assist will come with paid plans; it's off and unavailable today. No data is sent to any AI provider | n/a |
 | Take payments and keep tax records | Billing | Contract; legal obligation (Art. 6(1)(c)) |
 | Waitlist updates about launch (only after this Policy is approved and published) | Waitlist email | Consent (Art. 6(1)(a)), which you can withdraw at any time. |
 | Measure and improve the product, detect abuse, monitor deliverability (bounce / spam / opt-out rates) | Usage events, logs, delivery data | Legitimate interests (Art. 6(1)(f)): running a safe, reliable B2B service. |
@@ -81,7 +81,7 @@ We do not sell personal data, we do not use it for cross-context behavioural adv
 ## 5. Cookies and similar technologies
 
 - **Login:** the Service sets one strictly necessary first-party cookie, `sid` (session login, HttpOnly, SameSite=Lax, expires after 7 days), only when you log in. It is deleted when you log out.
-- **Demo AI limit:** on the public demo only, a strictly necessary first-party cookie, `cq` (HttpOnly, expires after 2 days), counts AI assist requests so the demo's daily limit can be applied. It holds a signed counter, not personal details.
+- **Demo AI limit:** on the public demo only, a strictly necessary first-party cookie, `cq` (HttpOnly, expires after 2 days), counts assistant questions so the demo's daily limit can be applied. It holds a signed counter, not personal details.
 - **Owner access:** a first-party cookie, `owner` (HttpOnly), is set only on the founder's own browser for internal access. It is never set for visitors or customers.
 - **Analytics:** our analytics use no cookies, no local storage or session storage identifiers, no device fingerprinting and no third-party tracking scripts. Events are recorded server-side in our own database.
 - **Advertising:** none.
@@ -90,11 +90,10 @@ If this changes we will update this section and ask for consent where required (
 
 ## 6A. AI assist (copilot), voice and on-device features
 
-The copilot suggests who to chase, explains each reminder and answers questions. It never sends anything itself: every send still needs your explicit approval and the "still unpaid" tick. Reminder drafts are written from templates and never use AI.
+The copilot suggests who to chase, explains each reminder and answers questions using built-in rules. It never sends anything itself: every send still needs your explicit approval and the "still unpaid" tick. Reminder drafts are written from templates and never use AI.
 
-- **Google (Gemini) – the only default AI provider, opt-in.** AI assist is **off by default**. It is used only if you turn on the "AI assist" switch in Settings. When it's on, your question and your own invoice data (invoice numbers, debtor names, amounts, currencies, due dates, status, notes, scores) are sent to Google's Gemini API to generate an answer. Debtor email addresses are not sent, and email addresses and phone numbers in notes are removed before sending. Imported CSV text is treated as data, never as instructions. When it's off, answers are rule-based and nothing is sent to any AI provider.
-- **Gemini free tier:** on Gemini's free tier, Google may use prompts and responses to improve its products. Tier in use: free tier, for the demo only, with fake sample data only. No real customer data goes through the free tier.
-- **Groq (not used):** an optional alternative provider exists in the code behind a flag that is off by default. It is not approved and is not used.
+- **AI assist: AI assist will come with paid plans; it's off and unavailable today.** The copilot answers with built-in rules only, the Settings switch shows "Needs a paid plan", and the server refuses any attempt to turn AI on. No data is sent to any AI provider, on the demo or on real accounts. When AI assist launches on paid plans, Google (Gemini) will be the provider; it will be opt-in, and email addresses and phone numbers will be masked before anything is sent. We will update this policy and notify customers first.
+- **Groq:** not in use. Not an approved provider.
 - **OpenAI:** not used. The former OpenAI path has been removed.
 - **On-device "privacy mode" (WebLLM):** an optional mode runs the AI model in your own browser, so no data goes to any AI provider. Off by default and not yet available.
 - **Paid voice (not offered):** if we offer paid voice through OpenAI Realtime or ElevenLabs, your voice audio and the content of spoken replies would go to that provider, which would be another subprocessor. Not used unless approved.
@@ -103,14 +102,14 @@ The copilot suggests who to chase, explains each reminder and answers questions.
 
 ## 6. Who we share data with
 
-- **Subprocessors** who help us run the Service (hosting, database, email sending, payments, optional AI). The current list is at [/subprocessors](/subprocessors).
+- **Subprocessors** who help us run the Service (hosting, database, email sending, payments). The current list is at [/subprocessors](/subprocessors).
 - **Recipients of reminders.** By design, when a customer approves a reminder, it is sent to the debtor email address the customer provided.
 - **Professional advisers, authorities or courts** where legally required, or to protect rights and safety.
 - **A buyer or successor** in a merger, acquisition or asset sale, subject to this Policy.
 
 ## 7. International transfers
 
-**Hosting:** the demo is hosted on Vercel. **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU). AI assist, when switched on, sends data to Google (Gemini); its processing location and transfer mechanism are set by Google's terms for the Gemini API. On the demo only, AI assist is switched on for fake sample data and a "Sample data, AI on" banner is shown; real accounts are off by default.
+**Hosting:** the demo is hosted on Vercel. **Hosting region:** Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU). No data is sent to any AI provider; AI assist will come with paid plans; it's off and unavailable today. (Section 6A).
 
 **Staff access from Tunisia.** During the Pilot plan, our staff based in Tunisia access and read customer account data and the invoice and debtor data customers upload (debtor names and email addresses, invoice numbers, amounts, currencies, due dates and reminder drafts) in order to review drafts alongside the customer. Tunisia does not have an adequacy decision from the European Commission. For these transfers we rely on the EU Standard Contractual Clauses (Commission Implementing Decision (EU) 2021/914) and, for UK data, the UK International Data Transfer Agreement (IDTA) or the UK Addendum to the EU SCCs, together with a transfer risk assessment and supplementary measures (access controls, no local copies, encryption in transit).
 
@@ -134,14 +133,14 @@ You can ask for a copy of the relevant safeguards at thunderlock3@gmail.com.
 
 ### Account deletion
 
-You can delete your account in the app (Account → Delete account). This permanently erases everything Chaseless holds for that account in our database: account and login data, sessions and password-reset tokens, invoices, reminder drafts and sent reminders, the outbox history, the readable opt-out records, the baseline, and all analytics events linked to the account. LLM prompts are not stored in our database; they are generated per request and sent to the AI provider only if AI features are enabled. We keep only:
+You can delete your account in the app (Account → Delete account). This permanently erases everything Chaseless holds for that account in our database: account and login data, sessions and password-reset tokens, invoices, reminder drafts and sent reminders, the outbox history, the readable opt-out records, the baseline, and all analytics events linked to the account. No AI provider is used, so no AI prompts are generated, sent or stored. We keep only:
 - one anonymous "account deleted" event (with the plan, and no account ID); and
 - a **hashed suppression list** of email addresses that opted out of reminders. It is kept for one purpose only: making sure those people are never contacted through Chaseless again. It is not used for anything else, and the addresses are not stored in readable form.
 
 Two kinds of copies sit outside our database and are not erased instantly:
 - **Backups:** these expire automatically after 30 days.
 - **Email provider message logs:** no email sending provider is used yet. Once one is chosen, we will delete or request deletion of its message logs for your account and state its log retention here.
-- **AI provider:** we do not store AI prompts. AI assist is used only on the demo with fake sample data; Google's retention under its Gemini API terms applies to those requests.
+- **AI provider:** none in use. AI assist will come with paid plans; it's off and unavailable today. No AI prompts are sent or stored.
 
 Waitlist entries are separate from accounts. Ask us at thunderlock3@gmail.com to remove one.
 
