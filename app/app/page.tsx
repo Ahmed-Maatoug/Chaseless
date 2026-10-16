@@ -210,7 +210,7 @@ export default async function Home(props: any) {
             </form>
             <p id="wl-notice" className="mx-auto mt-3 max-w-xl text-xs text-zinc-300">We&apos;ll only use your email to tell you about Chaseless. Unsubscribe anytime. See our <Link href="/privacy" className="text-white underline underline-offset-2">privacy policy (draft)</Link>.</p>
             </>}
-            <p className="mt-6 text-sm"><a href="/contact" className="text-zinc-300 underline underline-offset-4 hover:text-white">Or talk to us about trying it with your own CSV →</a></p>
+            <p className="mt-6 text-sm"><a href="/book" className="text-zinc-300 underline underline-offset-4 hover:text-white">Or talk to us about trying it with your own CSV →</a></p>
           </div>
         </Reveal>
       </section>
