@@ -10,7 +10,7 @@ import { CopilotPanel, TodayCardsLive } from '@/components/copilot/copilot-panel
 export default async function Page() {
   const u: any = await requireUser();
   const copilot = isEnabled('copilot', db) && planAllows(u, 'copilot'), pri = isEnabled('priorities', db) && planAllows(u, 'priorities');
-  if (!copilot && !pri) return (<div className="legacy"><h1>Copilot</h1><p>The daily chase list and AI chat are part of the Growth plan. <a href="/pricing">See plans</a>.</p></div>);
+  if (!copilot && !pri) return (<div className="legacy"><h1>Copilot</h1><p>The daily chase list is part of the Growth plan. AI assist will come with paid plans; it&apos;s off and unavailable today. <a href="/pricing">See plans</a>.</p></div>);
   if (copilot) logEvent(db, u.id, 'copilot_opened', {});
   const cards = pri ? getTodayCards(db, u.id, today() as any) : [];
   return (<div className="legacy">

@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-/** Wraps Engineer's existing per-client AI opt-in (POST /api/copilot/settings → users.copilot_llm_opt_in). Off by default; disabled unless the server switch is on. */
+/** Wraps Engineer's existing per-client AI opt-in (POST /api/copilot/settings → users.copilot_llm_opt_in). Off by default. Disabled ("Needs a paid plan") unless the server allows AI for this account. */
 export function AiAssistSwitch({ available, initial }: { available: boolean; initial: boolean }) {
   const [on, setOn] = useState(available && initial);
   const [pending, start] = useTransition();
