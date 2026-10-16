@@ -31,7 +31,7 @@ export default function HelpPage() {
       <Section id="articles" title="Help articles">
         <h3 id="import">Import invoices</h3>
         <p>Upload or paste a CSV at <code>/import</code> with these columns (header row optional):</p>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted p-4 text-xs text-foreground"><code>{'debtor_name,debtor_email,invoice_no,amount,currency,due_date\nExample Studio Ltd,ap@example.com,INV-100,1200,GBP,2026-09-30'}</code></pre>
+        <pre tabIndex={0} aria-label="CSV example" className="overflow-x-auto rounded-lg border border-border bg-muted p-4 text-xs text-foreground"><code>{'debtor_name,debtor_email,invoice_no,amount,currency,due_date\nExample Studio Ltd,ap@example.com,INV-100,1200,GBP,2026-09-30'}</code></pre>
         <ul>
           <li><code>currency</code> is a 3-letter code (USD, GBP, EUR…). <code>due_date</code> is YYYY-MM-DD.</li>
           <li>Optional <code>debtor_tz</code> column with your client&apos;s time zone (e.g. <code>Europe/London</code>). If you leave it out, UTC is used.</li>
