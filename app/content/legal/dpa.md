@@ -21,7 +21,7 @@ It applies whenever Chaseless processes Customer Personal Data subject to the EU
 
 ## 3. Customer instructions and obligations
 
-3.1 Chaseless processes Customer Personal Data only on Customer's documented instructions, which are: the Agreement, this DPA, and Customer's use and configuration of the Service (including importing invoices, approving reminders, marking invoices paid / replied / promised, switching on the optional AI assist (off by default), and, on the Pilot plan, having Chaseless staff review drafts). Chaseless will tell Customer if it believes an instruction breaks Data Protection Laws.
+3.1 Chaseless processes Customer Personal Data only on Customer's documented instructions, which are: the Agreement, this DPA, and Customer's use and configuration of the Service (including importing invoices, approving reminders, marking invoices paid / replied / promised, and, on the Pilot plan, having Chaseless staff review drafts). Chaseless will tell Customer if it believes an instruction breaks Data Protection Laws.
 
 3.2 Customer confirms it has a lawful basis for the processing, that it has given recipients any required notices, that it uploads only business (B2B) invoice data, and that it will not upload special-category data, children's data, or payment card data.
 
@@ -88,12 +88,12 @@ Chaseless will notify Customer without undue delay, and in any event within 48 h
 
 10.1 On termination or expiry of the Agreement, Chaseless will, at Customer's choice, return (as CSV export) or delete Customer Personal Data within 30 days, unless law requires retention. (pending legal review)
 
-10.2 **Account deletion.** When Customer deletes its account in the Service, Chaseless immediately and permanently erases all Customer Personal Data and account data held in the Chaseless database for that Customer: invoices, the optional baseline, reminder drafts (including edits) and sent reminders, outbox history, readable opt-out records, analytics events linked to the account, sessions, password-reset tokens and the account record. LLM prompts are not stored in the Chaseless database; they are built per request and sent only to the AI provider if AI features are enabled. Only a single anonymous "account deleted" event (plan only, no account identifier) and the hashed suppression list in Clause 10.4 are kept.
+10.2 **Account deletion.** When Customer deletes its account in the Service, Chaseless immediately and permanently erases all Customer Personal Data and account data held in the Chaseless database for that Customer: invoices, the optional baseline, reminder drafts (including edits) and sent reminders, outbox history, readable opt-out records, analytics events linked to the account, sessions, password-reset tokens and the account record. No AI provider is used, so no AI prompts are built, sent or stored. Only a single anonymous "account deleted" event (plan only, no account identifier) and the hashed suppression list in Clause 10.4 are kept.
 
 10.3 **Copies outside the database.**
 (a) **Backups** are overwritten or expire within 30 days and are not restored except for disaster recovery; if restored, deleted accounts are erased again before the restored data is used.
 (b) **Email sending provider message logs:** no email sending provider is used yet; the Service does not send real emails. Once a provider is selected, Chaseless will delete (or instruct the provider to delete) its message logs relating to the Customer on account deletion, and will state the deletion step and the provider's maximum log retention here.
-(c) **AI provider:** Chaseless does not store AI prompts. AI assist currently runs on the Gemini free tier on the demo only, with fake sample data; Google's retention under its Gemini API terms applies to those requests.
+(c) **AI provider:** none in use. AI assist will come with paid plans; it's off and unavailable today. No Customer Personal Data is sent to any AI provider, and no AI prompts are stored.
 
 10.4 **Suppression list.** On account deletion, Chaseless keeps a hashed suppression list of the email addresses that opted out of Customer's reminders, in place of the readable opt-out records. It is used for one purpose only: preventing those individuals from ever being contacted through Chaseless again. It is not used for any other purpose, is not combined with other data, and stores no names or invoice data. Scope: to be confirmed before paid launch. Retention: for as long as needed to honour the opt-out. (pending legal review)
 
@@ -122,7 +122,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Categories of data | Debtor name; debtor email address; invoice number; amount; currency; due date; debtor time zone (optional); invoice status (open / paid / replied / promised), promised date, paid date; optional payment-history baseline consisting **only** of due-date / paid-date pairs (no names, emails, amounts or invoice numbers); reminder subject and body; reminder stage, schedule, approval and send timestamps; opt-out records (debtor email + time); once real sending is live, delivery / bounce / complaint status |
 | Special categories | None intended; prohibited |
 | Frequency | Continuous for the subscription term |
-| Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; only if Customer switches on AI assist, sending questions and Customer's invoice data (no debtor email addresses; email addresses and phone numbers in notes are removed before sending) to Google (Gemini) to generate copilot answers |
+| Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; copilot answers from built-in rules only (no AI; AI assist will come with paid plans; it's off and unavailable today.) |
 | Purpose | Helping Customer chase its own overdue B2B invoices under its own brand |
 | Retention | Subscription term or until account deletion, then Clause 10; backups 30 days |
 | Subprocessor transfers | See `subprocessors.md` |
@@ -137,7 +137,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 - Business-hours sending window, auto-pause on high bounce / complaint rates, DB health check before each batch.
 - All queries scoped to the logged-in Customer's account.
 - Sending only after explicit approval plus "still unpaid" tick; 5-day per-recipient cap; stop rules; opt-out link in every email (Clause 5).
-- Drafts are template-only (no AI). AI assist (Gemini) is a per-customer opt-in, off by default, and needs server switches too; no debtor email addresses or internal IDs are sent, and email addresses and phone numbers in notes are removed before sending; CSV data is fenced as untrusted. Browser Content-Security-Policy allows only our own origin.
+- Drafts are template-only (no AI). AI assist will come with paid plans; it's off and unavailable today. The server refuses any attempt to turn it on, and no data is sent to any AI provider. CSV data is fenced as untrusted. Browser Content-Security-Policy allows only our own origin.
 - Development uses a fake, non-delivering outbox and fake example addresses.
 
 **To be in place before launch (each to be confirmed):**
@@ -155,9 +155,9 @@ Full list: [/subprocessors](/subprocessors). Summary as of 16 October 2026:
 
 | Subprocessor | Purpose | Status | Location / transfer |
 |---|---|---|---|
-| Google (Gemini API) | AI assist (copilot answers) – the only default AI provider | Used only if Customer turns on the "AI assist" switch in Settings (off by default). Tier: free tier, demo only, with fake sample data | not yet confirmed. (pending legal review) on Gemini's free tier, Google may use prompts to improve its products. No real Customer Personal Data may go through the free tier before legal sign-off; move to a paid tier (with Google's data processing terms) once customers are paying. Confirm the location and SCC / UK Addendum position |
+| Google (Gemini API) | AI assist (copilot answers), planned | **Planned, not in use.** AI assist will come with paid plans; it's off and unavailable today. When it launches on paid plans it will be opt-in per Customer, with email address and phone number masking, on a paid tier with Google's data processing terms; Chaseless will update this DPA and notify Customer first | n/a while not in use. Location and SCC / UK Addendum position to be confirmed before use (pending legal review) |
 | Vercel | Hosting (demo) | Demo only; production host: Vercel, Frankfurt (EU) | Hosting region: Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU) |
-| Groq | Optional alternative AI provider | not yet confirmed. Behind a flag that is off by default; not approved | not yet confirmed |
+| Groq | Alternative AI provider | **Planned, not in use.** Not approved | n/a |
 | Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See `subprocessors.md` | not yet confirmed | not yet confirmed |
 
 Not subprocessors: OpenAI (removed, not used); esm.run and other CDNs (not used: code is bundled and served from our own origin); on-device WebLLM and on-device speech recognition (no data leaves the browser).

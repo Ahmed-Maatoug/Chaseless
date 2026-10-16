@@ -56,7 +56,7 @@ You must not use the Service to: send threats, harassment, false or misleading s
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
 | Starter | $39 per month | 1 user, up to 50 open invoices, template reminder drafts that you approve, dashboard and cash-in schedule |
-| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, optional AI chat and voice (off by default), forecast and weekly digest |
+| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, AI chat and voice when they launch with paid plans (off and unavailable today), forecast and weekly digest |
 
 No success fees or commission on amounts recovered.
 
@@ -88,7 +88,7 @@ You own your data. You give us a limited licence to process it only to provide a
 
 ## 9. Optional third-party features
 
-If you switch on the optional AI assist in Settings (off by default), your questions and invoice data (no debtor email addresses) are sent to Google (Gemini) to generate answers; see the Privacy Policy and DPA. Planned integrations (e.g. QuickBooks sync) are not yet available and will be subject to that third party's terms.
+AI assist will come with paid plans; it's off and unavailable today. No data is sent to any AI provider. When AI assist launches on paid plans it will be opt-in, Google (Gemini) will be the provider, and we will update the Privacy Policy and DPA and notify you first. Planned integrations (e.g. QuickBooks sync) are not yet available and will be subject to that third party's terms.
 
 ## 10. Suspension and termination
 
