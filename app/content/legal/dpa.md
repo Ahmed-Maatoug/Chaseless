@@ -125,7 +125,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; copilot answers from built-in rules only (no AI; AI assist will come with paid plans; it's off and unavailable today.) |
 | Purpose | Helping Customer chase its own overdue B2B invoices under its own brand |
 | Retention | Subscription term or until account deletion, then Clause 10; backups 30 days |
-| Subprocessor transfers | See `subprocessors.md` |
+| Subprocessor transfers | See the [Subprocessors page](/subprocessors) |
 | Competent supervisory authority | to be confirmed before paid launch (pending legal review) |
 
 ## Annex II – Technical and organisational measures
@@ -158,7 +158,7 @@ Full list: [/subprocessors](/subprocessors). Summary as of 16 October 2026:
 | Google (Gemini API) | AI assist (copilot answers), planned | **Planned, not in use.** AI assist will come with paid plans; it's off and unavailable today. When it launches on paid plans it will be opt-in per Customer, with email address and phone number masking, on a paid tier with Google's data processing terms; Chaseless will update this DPA and notify Customer first | n/a while not in use. Location and SCC / UK Addendum position to be confirmed before use (pending legal review) |
 | Vercel | Hosting (demo) | Demo only; production host: Vercel, Frankfurt (EU) | Hosting region: Demo: Vercel, Frankfurt (EU), fra1. Production: Vercel, Frankfurt (EU) |
 | Groq | Alternative AI provider | **Planned, not in use.** Not approved | n/a |
-| Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See `subprocessors.md` | not yet confirmed | not yet confirmed |
+| Database, email sending, payments (Paddle likely / Lemon Squeezy backup), paid voice | See the [Subprocessors page](/subprocessors) | not yet confirmed | not yet confirmed |
 
 Not subprocessors: OpenAI (removed, not used); esm.run and other CDNs (not used: code is bundled and served from our own origin); on-device WebLLM and on-device speech recognition (no data leaves the browser).
 
