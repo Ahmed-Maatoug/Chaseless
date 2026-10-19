@@ -18,8 +18,8 @@ export const why = [
 ];
 export const plans = [
   { id: 'pilot', name: 'Pilot', price: '$49 one-off', desc: 'Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you (our staff see your invoice and client data for this; see privacy policy).' },
-  { id: 'starter', name: 'Starter', price: '$39/month', desc: 'Up to 30 active invoices, full reminder sequences, dashboard.' },
-  { id: 'growth', name: 'Growth', price: '$99/month', desc: 'Up to 150 active invoices, promise-to-pay tracking, priority support.' },
+  { id: 'starter', name: 'Starter', price: '$39/month', desc: '1 user, up to 50 open invoices, template reminder drafts you approve, dashboard and cash-in schedule.' },
+  { id: 'growth', name: 'Growth', price: '$99/month', desc: 'Everything in Starter, plus unlimited invoices, client health pages and a daily chase list.' },
 ];
 export const pricingNote = 'Cancel anytime. Prices exclude VAT/sales tax where applicable.';
 export const faq = [
