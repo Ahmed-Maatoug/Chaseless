@@ -7,7 +7,7 @@ export const heroV2 = {
 export const stepsV2 = ['Add your open invoices.', 'Chaseless drafts reminders on a schedule, in a tone designed to protect client relationships.', 'You review, edit and approve each one. Nothing sends without you.'];
 export const proofV2 = [
   'You approve every reminder before it goes out',
-  'Hosted in the EU (Vercel, Frankfurt)',
+  'The app runs on Vercel in Frankfurt; see /subprocessors for where data is stored.',
   'No analytics or tracking cookies',
   'AI assist will come with paid plans; it’s off and unavailable today',
   'Live demo, plus a $49 pilot that doesn’t renew',
@@ -17,7 +17,7 @@ export const finalCtaV2 = 'Stop chasing invoices by hand. Start with a $49 pilot
 export const faqV2 = [
   { q: 'Will Chaseless email my clients without asking?', a: 'No. Nothing goes out until you approve it.' },
   { q: 'Is this a collections agency?', a: 'No. It’s software you use to send your own polite reminders, from you to your client.' },
-  { q: 'Who sees my invoice data?', a: 'Only you and the providers listed on /subprocessors. The data is hosted in the EU.' },
+  { q: 'Who sees my invoice data?', a: 'Only you and the providers listed on /subprocessors. The app runs on Vercel in Frankfurt.' },
   { q: 'Do you use AI?', a: 'Not today. AI assist will come with paid plans; it’s off and unavailable today. Reminders are written from templates.' },
   { q: 'What does the pilot include?', a: 'Up to 10 invoices over 30 days for $49, one-time. We set it up with you, and it doesn’t renew.' },
   { q: 'Can I cancel?', a: 'Yes. Monthly plans cancel at any time and stay active until the end of the period you’ve paid for.' },

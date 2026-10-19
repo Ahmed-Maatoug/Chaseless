@@ -15,7 +15,7 @@ export default function AboutPage() {
         <p>Chaseless is run by Ahmed Maatoug from Sousse, Tunisia. Questions go straight to him at <a href="mailto:thunderlock3@gmail.com">thunderlock3@gmail.com</a>.</p>
       </Section>
       <Section id="how" title="How we work">
-        <ul><li>You approve every send.</li><li>No tracking cookies.</li><li>EU hosting (Vercel, Frankfurt).</li><li>AI assist will come with paid plans; it&apos;s off and unavailable today.</li></ul>
+        <ul><li>You approve every send.</li><li>No tracking cookies.</li><li>The app runs on Vercel in Frankfurt; see <a href="/subprocessors">/subprocessors</a> for where data is stored.</li><li>AI assist will come with paid plans; it&apos;s off and unavailable today.</li></ul>
       </Section>
       <Section id="contact" title="Get in touch">
         <p>See the <Link href="/contact">contact page</Link>.</p>

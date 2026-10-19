@@ -8,7 +8,7 @@ export default function FaqPage() {
   return (
     <Page eyebrow="FAQ" title="Questions, answered" sub={<>Can&apos;t find it here? Read the <Link className="text-link underline underline-offset-4" href="/docs">docs</Link> or <Link className="text-link underline underline-offset-4" href="/contact">contact us</Link>.</>}>
       <Section id="faq" title="Frequently asked questions">
-        {faqV2.map(f => <QA key={f.q} q={f.q}><p>{f.a.includes('/subprocessors') ? <>Only you and the providers listed on our <Link href="/subprocessors">subprocessors page</Link>. The data is hosted in the EU.</> : f.a}</p></QA>)}
+        {faqV2.map(f => <QA key={f.q} q={f.q}><p>{f.a.includes('/subprocessors') ? <>Only you and the providers listed on our <Link href="/subprocessors">subprocessors page</Link>. The app runs on Vercel in Frankfurt.</> : f.a}</p></QA>)}
       </Section>
     </Page>
   );
