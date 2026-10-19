@@ -124,6 +124,7 @@ You can ask for a copy of the relevant safeguards at thunderlock3@gmail.com.
 | Waitlist email | Until launch plus 6 months, or until you unsubscribe. |
 | Account data | While your account is active, then deleted within 30 days of account closure |
 | Customer invoice and reminder data | For the subscription term, then deleted or returned within 30 days per the DPA |
+| Pilot data (Pilot plan only) | Kept for 30 days after the 30-day Pilot ends, then deleted unless the customer subscribes to a paid plan |
 | Opt-out records | Kept while the account exists. When the account is deleted, only a hashed suppression list of opted-out email addresses is kept, so those people are never contacted again (kept for as long as needed to honour the opt-out) |
 | Session tokens | Until logout, and at most 7 days |
 | Optional baseline (due / paid dates) | Until you clear it or delete your account |

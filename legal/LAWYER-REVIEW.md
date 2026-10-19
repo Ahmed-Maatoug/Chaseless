@@ -11,12 +11,14 @@ Covers `privacy-policy.md`, `terms.md`, `dpa.md` and `subprocessors.md`. All dra
 - Engagement type of Tunisia-based Pilot reviewers (employees, contractors or separate entity).
 - Lead supervisory authority, if any.
 - Governing law and courts (terms.md had no value set; now "to be confirmed before paid launch").
-- Payment provider and refund policy; whether the Pilot converts to monthly.
+- Payment provider (refund policy and no-rollover decided 19 Oct 2026; see terms 5.3, 5.5).
 
 ## Lawyer must confirm
 
 - Public pages now say a DPO, an EU representative (GDPR Art. 27) and a UK representative (UK GDPR Art. 27) are **not appointed and not currently required**. Lawyer must confirm this.
 - `dpa.md` 10.4 previously said the suppression list was not yet in code; it now follows Engineer's 16 Oct 2026 confirmation that hashed opt-outs survive account deletion.
+
+- **Pilot refund and B2B status (added 19 Oct 2026):** terms 5.5 presents the full no-questions Pilot refund within 30 days as a voluntary policy and states that EU Consumer Rights Directive / UK Consumer Contracts Regulations 2013 cooling-off rights do not apply because the Service is B2B only. Lawyer must confirm both points (including sole-trader customers, terms 1.3).
 
 ## Values chosen by Ops (defaults to check)
 

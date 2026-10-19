@@ -56,21 +56,23 @@ You must not use the Service to: send threats, harassment, false or misleading s
 |---|---|---|
 | Pilot | $49 one-off | Chase up to 10 overdue invoices for 30 days, with our team reviewing drafts alongside you |
 | Starter | $39 per month | 1 user, up to 50 open invoices, template reminder drafts that you approve, dashboard and cash-in schedule |
-| Growth | $99 per month | Everything in Starter, plus unlimited invoices, client health pages, daily chase list, AI chat and voice when they launch with paid plans (off and unavailable today), forecast and weekly digest |
+| Growth | $99 per month | Everything in Starter, plus unlimited open invoices under fair use (see Section 5.7), client health pages, daily chase list, AI chat and voice when they launch with paid plans (off and unavailable today), forecast and weekly digest |
 
 No success fees or commission on amounts recovered.
 
 5.2 **Payment processing.** No payment provider has been chosen yet and online checkout is switched off; the provider will be named here before paid launch. If a merchant of record is used, it sells the plan to you as reseller and handles checkout, invoicing, VAT / sales tax and refunds processing under its own buyer terms, which apply to the purchase. (pending legal review)
 
-5.3 **Billing.** Monthly plans renew automatically each month until cancelled. The Pilot does not renew. Whether the Pilot converts to a monthly plan is to be confirmed before paid launch.
+5.3 **Billing.** Monthly plans renew automatically each month until cancelled. The Pilot never renews or rolls over into a paid plan automatically; a monthly plan starts only if you choose one. If you subscribe, the $49 Pilot fee is credited against your first payment or payments until it is used up (on Starter it can cover more than one month).
 
 5.4 **Cancellation.** You can cancel a monthly plan at any time; it stays active until the end of the paid period. (pending legal review)
 
-5.5 **Refunds.** Our refund policy, including for the $49 Pilot, is to be confirmed before paid launch. This does not affect any statutory rights you have.
+5.5 **Refunds.** The Service is for business customers only, so consumer cooling-off rights (such as those under the EU Consumer Rights Directive or the UK Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013) do not apply. As a voluntary policy, we give a full refund of the $49 Pilot fee if you ask for it at any time within the 30-day Pilot, no questions asked.
 
 5.6 **Price changes.** We will give at least 30 days' notice of price changes for monthly plans.
 
-5.7 **Plan limits.** Imports that would exceed your plan's open-invoice limit (Pilot 10 / Starter 50; Growth unlimited) are blocked until you mark invoices paid or upgrade.
+5.7 **Plan limits.** Imports that would exceed your plan's open-invoice limit (Pilot 10 / Starter 50; Growth unlimited under fair use) are blocked until you mark invoices paid or upgrade. Fair use on Growth: we may contact you if you have more than 500 open invoices or if your sending harms deliverability.
+
+5.8 **End of the Pilot.** On day 30 of the Pilot, reminders pause and your dashboard becomes read-only. We keep your Pilot data for 30 days after the Pilot ends, then delete it unless you subscribe to a paid plan.
 
 ## 6. Outcomes
 

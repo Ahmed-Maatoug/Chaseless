@@ -86,7 +86,7 @@ Chaseless will notify Customer without undue delay, and in any event within 48 h
 
 ## 10. Return and deletion
 
-10.1 On termination or expiry of the Agreement, Chaseless will, at Customer's choice, return (as CSV export) or delete Customer Personal Data within 30 days, unless law requires retention. (pending legal review)
+10.1 On termination or expiry of the Agreement, Chaseless will, at Customer's choice, return (as CSV export) or delete Customer Personal Data within 30 days, unless law requires retention. On the Pilot plan, reminders pause and the Service becomes read-only on day 30; Chaseless keeps the Pilot data for 30 days after the Pilot ends and then deletes it unless Customer subscribes to a paid plan. (pending legal review)
 
 10.2 **Account deletion.** When Customer deletes its account in the Service, Chaseless immediately and permanently erases all Customer Personal Data and account data held in the Chaseless database for that Customer: invoices, the optional baseline, reminder drafts (including edits) and sent reminders, outbox history, readable opt-out records, analytics events linked to the account, sessions, password-reset tokens and the account record. No AI provider is used, so no AI prompts are built, sent or stored. Only a single anonymous "account deleted" event (plan only, no account identifier) and the hashed suppression list in Clause 10.4 are kept.
 
@@ -124,7 +124,7 @@ Liability under this DPA is subject to the limitations in the Agreement, except 
 | Frequency | Continuous for the subscription term |
 | Nature | Storage, organisation, drafting reminder text from templates (no AI), display for approval, sending approved emails, applying stop / opt-out / frequency rules; on Pilot, human review by Chaseless staff; copilot answers from built-in rules only (no AI; AI assist will come with paid plans; it's off and unavailable today.) |
 | Purpose | Helping Customer chase its own overdue B2B invoices under its own brand |
-| Retention | Subscription term or until account deletion, then Clause 10; backups 30 days |
+| Retention | Subscription term or until account deletion, then Clause 10; Pilot data 30 days after the Pilot ends, then deleted unless Customer subscribes (Clause 10.1); backups 30 days |
 | Subprocessor transfers | See the [Subprocessors page](/subprocessors) |
 | Competent supervisory authority | to be confirmed before paid launch (pending legal review) |
 
